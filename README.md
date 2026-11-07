@@ -53,4 +53,3 @@ python -m src.run_baseline
 python -m src.run_cnn data/cache 0   # ~3 min on Apple MPS
 python -m pytest -q
 ```
-

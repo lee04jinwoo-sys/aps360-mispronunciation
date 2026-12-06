@@ -1,0 +1,269 @@
+\documentclass[final]{article}
+
+\usepackage{APS360}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+% APS360.sty is a NeurIPS style; with [final] its first-page footer calls an
+% undefined \@trackname. Blank the footer instead of editing the course file.
+\makeatletter
+\renewcommand{\@noticestring}{}
+\makeatother
+
+% Student number and email live in student_info.tex, which is git-ignored
+% because this repository is public.
+\IfFileExists{student_info.tex}{\input{student_info.tex}}{\newcommand{\studentinfo}{Student Number: XXXXXXXXXX, (email omitted)}}
+
+\title{Final Report:\\ Phone-Level Mispronunciation Detection for Korean Learners of English}
+
+\author{%
+  Jinwoo Lee \\
+  \studentinfo\\
+  \url{https://github.com/lee04jinwoo-sys/aps360-mispronunciation}\\
+}
+
+\begin{document}
+
+\maketitle
+
+\vspace{-0.45in}
+
+% Every number below comes from a file in results/ (see README).
+
+\section*{Introduction}
+Korean learners of English make the same pronunciation errors again and again, such as \texttt{DH}$\rightarrow$\texttt{D}
+(``the'' read as ``de'') and \texttt{Z}$\rightarrow$\texttt{S}, and they often cannot hear these errors in their own
+speech. Most speaking apps return one score per sentence, which does not say which sound to fix. The goal of this
+project is a model that takes a recording of a read sentence and marks \emph{each phone} as correct or mispronounced.
+Machine learning suits the task because the same phone sounds very different across speakers, voices and microphones,
+so hand-written acoustic rules generalize poorly, while a convolutional network can learn the relevant
+time--frequency patterns from over 100,000 labelled phones. I measure precision, recall and F1 on the mispronounced
+class on speakers never seen in training, and test the final models on a second corpus collected by a different group.
+
+\begin{figure}[!h]
+  \centering
+  \begin{tikzpicture}[node distance=0.35cm and 0.32cm, every node/.style={font=\footnotesize, align=center},
+      box/.style={draw, rounded corners, minimum height=1.0cm, inner sep=3pt}, >={Stealth}]
+    \node[box] (seg) {sentence audio\\ + phone boundaries\\ (manual or MFA)};
+    \node[inner sep=0, right=0.6cm of seg] (img) {\includegraphics[width=1.2cm,height=1.8cm]{qual_a.png}};
+    \node[below=0pt of img, font=\scriptsize] {$2\times64\times30$};
+    \node[box, right=0.6cm of img, fill=blue!8] (cnn) {CNN encoder\\ 4 conv blocks\\ + avg pool};
+    \node[box, right=of cnn, fill=blue!8] (fc) {concat +\\ FC + sigmoid};
+    \node[box, right=of fc] (out) {$P$(mispron.)\\ \texttt{DH}: 0.98};
+    \node[box, below=0.3cm of fc] (emb) {expected phone\\ embedding (16-d)};
+    \node[box, dashed, above=0.45cm of cnn] (pre) {pre-training: same encoder as a 40-way phone classifier,\\ 17,379 unannotated utterances (no test speakers)};
+    \draw[->] (seg) -- (img); \draw[->] (img) -- (cnn); \draw[->] (cnn) -- (fc);
+    \draw[->] (emb) -- (fc); \draw[->] (fc) -- (out);
+    \draw[->, dashed] (pre) -- node[right, font=\scriptsize]{initialize} (cnn);
+  \end{tikzpicture}
+  \caption{Overview. Each phone becomes a 300\,ms log-mel window (real example: Korean test speaker YKWK's
+  \texttt{DH} heard as \texttt{D}, scored 0.98 by the final model; the white box is the phone mask, the second input channel). The CNN reads the window, the expected
+  phone tells it what should have been said, and the output is the probability of a mispronunciation.}
+  \label{fig:pipeline}
+\end{figure}
+
+\vspace{-0.1in}
+\section*{Background \& Related Work}
+Goodness of Pronunciation (GOP) \cite{witt2000phone} scores each phone by the posterior of an acoustic model and is the
+classic baseline. Hu et al.\ \cite{hu2015improved} replaced the acoustic model with a deep neural network and
+classified phones with logistic regression. Leung et al.\ \cite{leung2019cnn} trained an end-to-end CNN-RNN-CTC phone
+recognizer and detected errors by comparing its output with the expected phones. Self-supervised speech models such as
+wav2vec 2.0 \cite{baevski2020wav2vec} were then fine-tuned for the task \cite{xu2021explore, peng2021study}; Peng et al.\
+\cite{peng2021study} established the six-speaker L2-ARCTIC test set used here. These systems use models with hundreds
+of millions of parameters pre-trained on thousands of hours of speech; this project asks how far a small CNN trained
+on one corpus can go. SpecAugment \cite{park2019specaugment} motivates the augmentation, and the Montreal Forced
+Aligner \cite{mcauliffe2017mfa} supplies phone boundaries where no manual ones exist.
+
+\vspace{-0.05in}
+\section*{Data Processing}
+\textbf{Source.} L2-ARCTIC v5.0 \cite{zhao2018l2arctic}: 24 speakers (four each with Arabic, Mandarin, Hindi, Korean,
+Spanish and Vietnamese as first language), 3,599 utterances with manual phone-level annotations. \textbf{Labels.} From
+the phone tier of each annotation, a phone is mispronounced (1) if marked as a substitution or deletion and correct
+(0) otherwise; additions have no expected phone and are dropped. Stress digits and a few typo labels (e.g.\
+\texttt{D\_}) are removed, leaving 40 phones. \textbf{Inputs.} Audio is resampled to 16\,kHz and converted to a 64-bin
+log-mel spectrogram (25\,ms window, 10\,ms hop). Phones are short (median about 90\,ms), so each sample is a 300\,ms
+(30-frame) window centred on the phone plus a binary mask channel marking the phone's own frames (Figure~\ref{fig:pipeline}).
+None of the 3,420 deletions has an empty interval (median 40\,ms), and the mask always marks at least one frame.
+Spectrograms are standardized per mel bin with training statistics. \textbf{Split.} By speaker, so no voice is
+both trained and tested on: train 12 speakers (59,582 phones, 14.2\% mispronounced), validation 6 (29,783, 16.5\%),
+test the standard 6 (29,786, 13.9\%), one per L1. The most common errors are \texttt{DH}$\rightarrow$\texttt{D} and
+\texttt{Z}$\rightarrow$\texttt{S} (27\% of substitutions); \texttt{DH} is mispronounced 57.5\% of the time.
+
+\vspace{-0.05in}
+\section*{Architecture}
+Four convolution blocks ($3\times3$ convolution, batch norm, ReLU, $2\times2$ max-pooling; 32, 64, 128, 128 channels)
+and global average pooling give a 128-d vector, which is concatenated with a 16-d learned embedding of the expected
+phone and passed through a 128-unit layer (ReLU, dropout 0.3) to one sigmoid output (260,577 parameters). The phone
+embedding matters because the same sound is right or wrong depending on what should have been said.
+\textbf{Pre-training.} The encoder is first trained as a 40-way phone classifier on 547,208 forced-alignment segments
+from the 17,379 unannotated utterances of the 18 non-test speakers (76.4\% held-out accuracy).
+\textbf{Fine-tuning.} Adam (learning rate $10^{-3}$, batch 256), binary cross-entropy with the positive class weighted
+by the negative/positive ratio, early stopping when validation F1 has not improved for three epochs, and a decision
+threshold chosen on the validation speakers. \textbf{Augmentation} (final model): each training batch is shifted by
+$-2$ to $+2$ frames (both channels together, mimicking boundary error), and one frequency band (up to 8 bins) and one
+time band (up to 3 frames) of the spectrogram are set to zero. Each run takes 2--3 minutes on a laptop GPU; every
+configuration was trained with seeds 0--4.
+
+\vspace{-0.05in}
+\section*{Baseline Model}
+Each phone is summarized by the mean and standard deviation over its frames of 13 MFCCs and their first and second
+derivatives (78 values), plus a one-hot expected phone. A class-weighted logistic regression (scikit-learn,
+\texttt{class\_weight="balanced"}) is trained on the training speakers, and its threshold is chosen on the
+validation speakers.
+
+\vspace{-0.05in}
+\section*{Quantitative Results}
+The experiment protocols were committed before the results (\texttt{results/*\_protocol.md}). F1 is the main
+measure because only 14\% of phones are mispronounced: always answering ``correct'' reaches 86\% accuracy but finds
+no errors. AUC is added as a threshold-free check.
+
+\begin{table}[!h]
+  \centering
+  \small
+  \vspace{-0.1in}
+  \caption{L2-ARCTIC test speakers, mispronounced class. CNN rows: mean $\pm$ sd over seeds 0--4.}
+  \label{tab:results}
+  \setlength{\tabcolsep}{3.5pt}
+  \footnotesize
+  \begin{tabular}{lccccc}
+    \toprule
+    & Precision & Recall & F1 & AUC & F1 (YKWK) \\
+    \midrule
+    Always ``mispronounced'' & 0.139 & 1.000 & 0.244 & -- & 0.215 \\
+    Baseline (MFCC + LR) & 0.335 & 0.604 & 0.431 & 0.776 & 0.461 \\
+    CNN from scratch & $0.383 \pm .031$ & $0.550 \pm .042$ & $0.450 \pm .013$ & $0.790$ & $0.480 \pm .019$ \\
+    + pre-trained encoder & $0.390 \pm .027$ & $0.572 \pm .038$ & $0.462 \pm .010$ & $0.800$ & $0.486 \pm .009$ \\
+    + augmentation (final) & $0.396 \pm .025$ & $0.592 \pm .010$ & $\mathbf{0.474 \pm .016}$ & $\mathbf{0.812}$ & $\mathbf{0.499 \pm .015}$ \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-0.05in}
+\end{table}
+
+Each step adds about one standard deviation of F1 (Table~\ref{tab:results}): pre-training $+0.012$ and augmentation
+another $+0.012$, each better than its predecessor on four of five paired seeds. Against the baseline, the final model raises
+precision by 0.06 at almost the same recall.
+
+\textbf{Can the CNN hear \texttt{DH} and \texttt{TH}?} At their high error rates these phones are flagged almost
+always, so F1 cannot show whether the audio is used. Within one expected phone the phone embedding is constant, so
+any ranking of wrong above right instances must come from the sound. Test AUC (95\% bootstrap interval):
+
+\begin{table}[!h]
+  \centering
+  \small
+  \vspace{-0.12in}
+  \begin{tabular}{lccc}
+    \toprule
+    & Pre-trained CNN & + augmentation & \texttt{DH}/\texttt{TH} specialist \\
+    \midrule
+    \texttt{DH} ($n$=916, 57.5\% errors) & 0.607 [0.571, 0.641] & 0.611 [0.576, 0.645] & 0.619 [0.583, 0.654] \\
+    \texttt{TH} ($n$=222, 44.1\% errors) & 0.534 [0.455, 0.614] & 0.608 [0.529, 0.682] & \textbf{0.751} [0.686, 0.810] \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-0.1in}
+\end{table}
+
+The specialist is the same pre-trained network fine-tuned only on training-speaker \texttt{DH}/\texttt{TH} instances.
+On \texttt{TH} it also beats always-``mispronounced'' in F1 (0.672 vs.\ 0.613).
+
+\vspace{-0.05in}
+\section*{Qualitative Results}
+To avoid hand-picking, the examples in Figure~\ref{fig:qual} are chosen by a fixed rule on the Korean test speaker:
+the final model's most confident hit, its most confident miss, its most confident false alarm and its most confident
+correct rejection (scores averaged over seeds; threshold 0.55).
+
+\begin{figure}[!h]
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, every node/.style={align=center}]
+    \node[inner sep=0] (a) {\includegraphics[width=1.8cm,height=2.8cm]{qual_a.png}};
+    \node[inner sep=0, right=1.9cm of a] (b) {\includegraphics[width=1.8cm,height=2.8cm]{qual_b.png}};
+    \node[inner sep=0, right=1.9cm of b] (c) {\includegraphics[width=1.8cm,height=2.8cm]{qual_c.png}};
+    \node[inner sep=0, right=1.9cm of c] (d) {\includegraphics[width=1.8cm,height=2.8cm]{qual_d.png}};
+    \node[below=1pt of a] {(a) hit: \texttt{DH}$\rightarrow$\texttt{D}\\ score 0.98};
+    \node[below=1pt of b] {(b) miss: \texttt{F} distorted\\ score 0.007};
+    \node[below=1pt of c] {(c) false alarm: \texttt{DH} correct\\ score 0.96};
+    \node[below=1pt of d] {(d) correct: \texttt{M}\\ score 0.001};
+  \end{tikzpicture}
+  \vspace{-0.05in}
+  \caption{Test windows from Korean speaker YKWK, chosen by rule (log-mel; white box = phone judged).}
+  \label{fig:qual}
+\end{figure}
+
+(a) The phone region has little energy at any frequency, as expected of a stop \texttt{D} rather than the fricative
+\texttt{DH}. (b) The annotators marked this \texttt{F} as a distortion; it still shows the broadband noise of a
+fricative, and the model finds nothing wrong. (c) A correct
+\texttt{DH} gets 0.96: the model has learned that \texttt{DH} is usually wrong for this population, and this prior
+dominates. (d) Nasals are rarely mispronounced. The confident errors therefore come from the two weak spots measured
+above: a strong per-phone prior and subtle, accent-level distortions.
+
+\vspace{-0.05in}
+\section*{Evaluation on New Data}
+\textbf{Automatic boundaries.} A real tutor has no hand-marked phone boundaries. Cutting the same test phones at the
+corpus's forced-alignment boundaries (810 utterances whose phone sequences match; 90 dropped) lowers the final
+model's F1 only from 0.473 to 0.464 (baseline 0.427 to 0.424). \textbf{New corpus.} speechocean762
+\cite{zhang2021speechocean} was never used for training, tuning or thresholds: 2,500 test utterances from Mandarin
+speakers, half of them children, recorded by a different group. I aligned it with MFA \cite{mcauliffe2017mfa}
+using the dataset's canonical phones (2,301 utterances and 43,240 phones kept; 199 dropped where the sequences
+differed) and labelled a phone mispronounced if most of the five experts scored it 0 (accuracy $<$ 0.5), as fixed in
+the protocol beforehand. All thresholds stay at their L2-ARCTIC values.
+
+\begin{table}[!h]
+  \centering
+  \small
+  \vspace{-0.12in}
+  \begin{tabular}{lcccc}
+    \toprule
+    speechocean762 (2.9\% mispronounced) & Precision & Recall & F1 & AUC \\
+    \midrule
+    Always ``mispronounced'' & 0.029 & 1.000 & 0.057 & -- \\
+    Baseline & 0.037 & 0.660 & 0.070 & 0.597 \\
+    Final CNN (5 seeds) & 0.051 & 0.634 & $\mathbf{0.095 \pm 0.007}$ & \textbf{0.686} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-0.1in}
+\end{table}
+
+The CNN beats both references, the success criterion set in advance, and the ranking holds for adults, children and a
+looser label (accuracy $<$ 1.0). The absolute F1 is low, however, as discussed next.
+
+\vspace{-0.05in}
+\section*{Discussion}
+\textbf{Is the model good?} On L2-ARCTIC it is a modest but consistent improvement: every seed of the final model beats
+the baseline, and each design step helps on most seeds. It is not good enough to be a tutor on its own: at precision
+0.40, three of five flags are false alarms. \textbf{Why does F1 collapse on new data?} Mostly the base rate.
+speechocean762 has 2.9\% errors against 13.9\%, and precision at a fixed threshold scales with the base rate: the
+CNN's precision falls from 0.40 to 0.05 while recall barely moves (0.59 to 0.63). The threshold-free AUC drops less
+(0.81 to 0.69), which measures the real domain shift: a new L1, children's voices, other sentences and microphones.
+A deployed system would need its threshold set for the target population. \textbf{What was surprising.} In the
+progress report I concluded that the CNN ``does not hear'' \texttt{DH} and \texttt{TH}, based on F1. AUC shows that
+was wrong for \texttt{DH}: the model always used some acoustic evidence, but with 57.5\% of \texttt{DH}s wrong the
+optimal threshold flags them all anyway. \texttt{TH} is different: the general model's AUC is not distinguishable from
+chance, yet a specialist trained on the same data reaches 0.75, so the information is in the audio but is drowned
+out when 40 phones share one model. Per-phone heads or thresholds are a natural next step. \textbf{Difficulty.} The
+task is harder than its size suggests: errors are rare and often subtle accent shifts rather than clean substitutions
+(Figure~\ref{fig:qual}b), borderline labels are subjective, phones last about 90\,ms, and test speakers are
+unseen. Published systems use self-supervised models hundreds of times larger; the gains here come from a
+260k-parameter CNN trained from 59,582 labelled phones, with every claim checked against a pre-committed protocol.
+
+\vspace{-0.05in}
+\section*{Ethical Considerations}
+The labels encode one reference accent (North American English) as ``correct''. A tutor built on them could push
+learners away from accented but perfectly intelligible speech, and used in hiring or admission screening it would
+penalize people for their origin rather than their communication. The model is also uneven: one Korean test speaker
+only, worse on a new L1 and on children, and false alarms on phones whose prior error rate is high, which would
+repeatedly ``correct'' a learner who is already right. The data are licensed for non-commercial research (L2-ARCTIC,
+CC BY-NC 4.0), and voice recordings are personal data, so any user audio would need consent and should not be kept.
+
+\newpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

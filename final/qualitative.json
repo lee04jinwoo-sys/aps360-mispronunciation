@@ -1,0 +1,35 @@
+{
+  "threshold": 0.5485710263252258,
+  "a": {
+    "utterance": "arctic_b0201",
+    "expected": "DH",
+    "perceived": "D",
+    "error": "s",
+    "label": 1,
+    "score": 0.9813634753227234
+  },
+  "b": {
+    "utterance": "arctic_a0093",
+    "expected": "F",
+    "perceived": "ERR",
+    "error": "s",
+    "label": 1,
+    "score": 0.007336235139518976
+  },
+  "c": {
+    "utterance": "arctic_a0145",
+    "expected": "DH",
+    "perceived": "DH",
+    "error": "correct",
+    "label": 0,
+    "score": 0.9576640129089355
+  },
+  "d": {
+    "utterance": "arctic_a0063",
+    "expected": "M",
+    "perceived": "M",
+    "error": "correct",
+    "label": 0,
+    "score": 0.0009145854273810983
+  }
+}

@@ -14,3 +14,10 @@ progress/*.bbl
 progress/*.blg
 progress/student_info.tex
 progress/main.pdf
+final/*.aux
+final/*.log
+final/*.out
+final/*.bbl
+final/*.blg
+final/student_info.tex
+final/main.pdf

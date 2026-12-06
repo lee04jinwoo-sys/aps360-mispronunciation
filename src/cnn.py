@@ -82,6 +82,43 @@ def fit_normalizer(windows: np.ndarray) -> Normalizer:
     return Normalizer(mean, std)
 
 
+def _band_mask(n: int, length: int, max_width: int, g: torch.Generator) -> torch.Tensor:
+    """(n, length) boolean: one band per row, width uniform in [0, max_width], uniform start."""
+    width = torch.randint(0, max_width + 1, (n,), generator=g)
+    start = (torch.rand(n, generator=g) * (length - width + 1)).long()
+    pos = torch.arange(length)[None]
+    return (pos >= start[:, None]) & (pos < (start + width)[:, None])
+
+
+def augment_batch(x: torch.Tensor, g: torch.Generator, max_shift: int = 2, max_freq: int = 8,
+                  max_time: int = 3) -> torch.Tensor:
+    """Training-time augmentation of normalized windows (N, 2, F, T); returns a new tensor.
+
+    1. Shift both channels together by an integer in [-max_shift, max_shift] frames;
+       vacated spectrogram frames get the window minimum, vacated mask frames 0.
+    2. One frequency band of the spectrogram channel set to 0 (the normalized mean).
+    3. One time band of the spectrogram channel set to 0.
+    See results/augment_dhth_protocol.md.
+    """
+    n, _, f, t = x.shape
+    out = x.clone()
+    if max_shift > 0:
+        shift = torch.randint(-max_shift, max_shift + 1, (n,), generator=g)
+        src = torch.arange(t)[None] - shift[:, None]  # (n, t): source frame of each output frame
+        valid = (src >= 0) & (src < t)
+        idx = src.clamp(0, t - 1)[:, None, None, :].expand(n, 2, f, t)
+        out = torch.gather(x, 3, idx)
+        fill = torch.stack([x[:, 0].amin(dim=(1, 2)), torch.zeros(n)], dim=1)  # (n, 2)
+        out = torch.where(valid[:, None, None, :], out, fill[:, :, None, None].expand(n, 2, f, t))
+    if max_freq > 0:
+        band = _band_mask(n, f, max_freq, g)
+        out[:, 0] = out[:, 0].masked_fill(band[:, :, None], 0.0)
+    if max_time > 0:
+        band = _band_mask(n, t, max_time, g)
+        out[:, 0] = out[:, 0].masked_fill(band[:, None, :], 0.0)
+    return out
+
+
 def pos_weight(labels: np.ndarray) -> float:
     """Loss weight for the minority (mispronounced) class: negatives / positives."""
     positives = int(labels.sum())
@@ -110,13 +147,16 @@ def predict_scores(model: PhoneCNN, norm: Normalizer, a: dict, device: Optional[
 
 def train_model(train: dict, val: dict, epochs: int = 15, batch_size: int = 256, lr: float = 1e-3,
                 patience: int = 3, seed: int = 0, device: Optional[str] = None,
-                init_encoder: Optional[dict] = None, norm: Optional[Normalizer] = None):
+                init_encoder: Optional[dict] = None, norm: Optional[Normalizer] = None,
+                augment: bool = False):
     """Train the detector; early-stop on validation F1 and restore the best epoch.
 
     By default it starts from scratch with a normalizer fitted on `train`. For
     the pre-training ablation, pass the pre-trained encoder weights and the
     normalizer used during pre-training; everything else stays the same (the
-    head is initialized from the same seed either way).
+    head is initialized from the same seed either way). augment=True applies
+    augment_batch to every training batch (its own generator, seeded by `seed`,
+    so model initialization and batch order are unchanged).
 
     Returns (model, normalizer, history). history["threshold"] is the decision
     threshold that maximised validation F1 at the best epoch.
@@ -124,6 +164,7 @@ def train_model(train: dict, val: dict, epochs: int = 15, batch_size: int = 256,
     dev = _pick_device(device)
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
+    aug_gen = torch.Generator().manual_seed(seed)
 
     if norm is None:
         norm = fit_normalizer(train["windows"])
@@ -146,8 +187,9 @@ def train_model(train: dict, val: dict, epochs: int = 15, batch_size: int = 256,
         total = 0.0
         for i in range(0, len(order), batch_size):
             idx = torch.from_numpy(order[i : i + batch_size])
+            xb = augment_batch(x_train[idx], aug_gen) if augment else x_train[idx]
             optimizer.zero_grad()
-            loss = loss_fn(model(x_train[idx].to(dev), phone_train[idx].to(dev)), y_train[idx].to(dev))
+            loss = loss_fn(model(xb.to(dev), phone_train[idx].to(dev)), y_train[idx].to(dev))
             loss.backward()
             optimizer.step()
             total += loss.item() * len(idx)

@@ -39,3 +39,30 @@ def best_threshold(y_true: np.ndarray, scores: np.ndarray) -> float:
     cut_here = np.append(s[1:] != s[:-1], True)  # only cut between distinct scores
     f1 = np.where(cut_here, f1, -1.0)
     return float(s[int(np.argmax(f1))])
+
+
+def auc(y_true: np.ndarray, scores: np.ndarray) -> float:
+    """ROC AUC via the rank-sum statistic; ties count one half."""
+    from scipy.stats import rankdata
+
+    y = np.asarray(y_true).astype(bool)
+    n_pos, n_neg = int(y.sum()), int((~y).sum())
+    if n_pos == 0 or n_neg == 0:
+        return float("nan")
+    ranks = rankdata(scores)
+    return float((ranks[y].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))
+
+
+def bootstrap_auc_ci(y_true: np.ndarray, scores: np.ndarray, n: int = 1000, seed: int = 0,
+                     level: float = 0.95) -> tuple[float, float]:
+    """Percentile bootstrap interval of the AUC, resampling instances with replacement."""
+    rng = np.random.default_rng(seed)
+    m = len(y_true)
+    vals = []
+    for _ in range(n):
+        idx = rng.integers(0, m, m)
+        v = auc(y_true[idx], scores[idx])
+        if not np.isnan(v):
+            vals.append(v)
+    a = (1 - level) / 2
+    return float(np.quantile(vals, a)), float(np.quantile(vals, 1 - a))

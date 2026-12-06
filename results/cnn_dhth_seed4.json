@@ -1,0 +1,54 @@
+{
+  "model": "PhoneCNN (4 conv blocks, GAP, 16-d phone embedding, MLP head), pre-trained encoder, trained and evaluated on DH/TH instances only",
+  "seed": 4,
+  "device": "mps",
+  "train_minutes": 0.1,
+  "parameters": 260577,
+  "epochs_run": 6,
+  "best_epoch": 2,
+  "threshold_from_val": 0.35506460070610046,
+  "val_f1_best": 0.7817109144542772,
+  "test_overall": {
+    "precision": 0.6149289099526066,
+    "recall": 0.8304,
+    "f1": 0.7066031313818925
+  },
+  "test_korean_YKWK": {
+    "precision": 0.6289308176100629,
+    "recall": 0.9009009009009009,
+    "f1": 0.7407407407407408
+  },
+  "test_by_l1": {
+    "Arabic": {
+      "precision": 0.3546099290780142,
+      "recall": 0.9259259259259259,
+      "f1": 0.5128205128205129
+    },
+    "Chinese": {
+      "precision": 0.6329113924050633,
+      "recall": 0.5,
+      "f1": 0.5586592178770949
+    },
+    "Hindi": {
+      "precision": 0.6073619631901841,
+      "recall": 0.825,
+      "f1": 0.6996466431095407
+    },
+    "Korean": {
+      "precision": 0.6289308176100629,
+      "recall": 0.9009009009009009,
+      "f1": 0.7407407407407408
+    },
+    "Spanish": {
+      "precision": 0.5855263157894737,
+      "recall": 0.9270833333333334,
+      "f1": 0.717741935483871
+    },
+    "Vietnamese": {
+      "precision": 0.8733333333333333,
+      "recall": 0.9097222222222222,
+      "f1": 0.891156462585034
+    }
+  },
+  "n_test": 1138
+}

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APS360 최종 보고서 해설</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+/* 레이아웃: 교과서처럼 한 열 본문(최대 760px). 장마다 '읽기 → 그림 → 직접 해보기' 순서. 숫자는 고정폭 */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --ink: #111720;
+  --ink-2: #485263;
+  --ink-3: #788396;
+  --rule: #dce2ea;
+  --grid: #e9edf3;
+  --accent: #1f5fae;
+  --accent-soft: #e6eefa;
+  --sbl: #2a78d6;
+  --lonza: #eb6834;
+  --up: #2a78d6;
+  --down: #e34948;
+  --font-display: "Noto Serif KR", "AppleMyungjo", serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151b; --surface: #181d25; --ink: #edf1f6; --ink-2: #b4bcc9; --ink-3: #8691a2;
+    --rule: #2a313c; --grid: #222832; --accent: #6ea6ee; --accent-soft: #1b2738;
+    --sbl: #3987e5; --lonza: #d95926; --up: #3987e5; --down: #e66767;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151b; --surface: #181d25; --ink: #edf1f6; --ink-2: #b4bcc9; --ink-3: #8691a2;
+  --rule: #2a313c; --grid: #222832; --accent: #6ea6ee; --accent-soft: #1b2738;
+  --sbl: #3987e5; --lonza: #d95926; --up: #3987e5; --down: #e66767;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.75; -webkit-font-smoothing: antialiased; }
+.wrap {
+  max-width: 800px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+  display: grid; gap: 56px;
+}
+header { display: grid; gap: 14px; }
+.eyebrow { font-family: var(--font-num); font-size: 12px; letter-spacing: .06em; color: var(--ink-3); }
+h1 { font-family: var(--font-display); font-size: clamp(28px, 5.2vw, 40px); line-height: 1.3; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 24px; line-height: 1.4; margin: 0; text-wrap: balance; }
+h3 { font-size: 16.5px; margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 66ch; }
+.lede { font-size: 18px; color: var(--ink-2); }
+section { display: grid; gap: 18px; }
+.chapter { font-family: var(--font-num); font-size: 12.5px; color: var(--accent); letter-spacing: .04em; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.small { font-size: 14px; color: var(--ink-2); }
+.muted { color: var(--ink-3); }
+b, strong { font-weight: 600; }
+code { font-family: var(--font-num); font-size: .9em; background: var(--grid); padding: 1px 5px; border-radius: 4px; }
+
+.keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.key { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
+.key .l { font-size: 12.5px; color: var(--ink-2); }
+.key .v { font-family: var(--font-num); font-size: 24px; font-weight: 500; line-height: 1.25; }
+.key .s { font-family: var(--font-num); font-size: 12px; color: var(--ink-3); }
+@media (max-width: 680px) { .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.flow { display: grid; gap: 0; counter-reset: step; }
+.flow li { list-style: none; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.flow li:first-child { border-top: 0; }
+.flow li::before { counter-increment: step; content: counter(step); font-family: var(--font-num); font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-top: 2px; }
+.flow { padding: 0; margin: 0; }
+.flow .q { font-weight: 600; }
+.flow .a { color: var(--ink-2); }
+
+.note { background: var(--accent-soft); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; }
+.note h3 { color: var(--accent); font-size: 14.5px; }
+.warn { border: 1px solid var(--down); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; }
+.warn h3 { color: var(--down); font-size: 14.5px; }
+
+details.glossary { border-top: 1px solid var(--rule); }
+details.glossary:last-child { border-bottom: 1px solid var(--rule); }
+details.glossary summary { cursor: pointer; padding: 10px 2px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+details.glossary summary span { font-weight: 400; color: var(--ink-3); font-size: 14px; text-align: right; }
+details.glossary p { padding: 0 2px 12px; color: var(--ink-2); font-size: 15px; }
+summary:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+figcaption { font-size: 14px; color: var(--ink-2); max-width: 66ch; }
+.chart { width: 100%; position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-family: var(--font-num); font-size: 11.5px; }
+.chart .lbl { fill: var(--ink); font-family: var(--font-body); font-size: 12.5px; }
+.chart .axis-title { fill: var(--ink-3); font-family: var(--font-body); font-size: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 140px; }
+thead th { font-weight: 600; color: var(--ink-2); font-size: 13px; background: var(--bg); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-family: var(--font-num); }
+tr.hl td { background: var(--accent-soft); font-weight: 600; }
+
+.lab { border: 1px solid var(--rule); background: var(--surface); border-radius: 8px; padding: 18px; display: grid; gap: 14px; }
+.lab .tag { font-family: var(--font-num); font-size: 12px; color: var(--accent); letter-spacing: .04em; }
+.lab label { display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.lab input[type=range] { width: 100%; accent-color: var(--accent); }
+.lab .out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.lab .out div { display: grid; gap: 2px; }
+.lab .out .v { font-family: var(--font-num); font-size: 22px; }
+.lab .out .l { font-size: 12.5px; color: var(--ink-3); }
+.lab .formula { font-family: var(--font-num); font-size: 13px; color: var(--ink-2); overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+.preset { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink-2); cursor: pointer; }
+.preset button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.steps div { border-top: 3px solid var(--accent); padding-top: 8px; display: grid; gap: 2px; min-width: 0; }
+.steps b { font-size: 14px; }
+.steps span { font-size: 13px; color: var(--ink-2); }
+@media (max-width: 600px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.qa details { border-top: 1px solid var(--rule); }
+.qa details:last-child { border-bottom: 1px solid var(--rule); }
+.qa summary { cursor: pointer; padding: 12px 2px; font-weight: 600; }
+.qa details > div { padding: 0 2px 14px; color: var(--ink-2); display: grid; gap: 8px; }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 7px; max-width: 66ch; }
+.checklist li { list-style: none; position: relative; padding-left: 4px; }
+.checklist { padding-left: 22px; }
+.checklist li::before { content: ""; position: absolute; left: -20px; top: .55em; width: 11px; height: 11px; border: 1.5px solid var(--ink-3); border-radius: 3px; }
+
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; font-size: 12.5px; line-height: 1.5; box-shadow: 0 4px 16px rgba(0,0,0,.12); white-space: nowrap; z-index: 5; }
+footer { border-top: 1px solid var(--rule); padding-top: 18px; font-size: 13px; color: var(--ink-3); display: grid; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { .lab .out .v { transition: color .2s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">APS360 · Final Report (12/8 마감) · 이진우</div>
+    <h1>발음 오류 찾기 CNN, 최종 보고서 처음부터 따라 읽기</h1>
+    <p class="lede">영어 문장을 읽은 녹음을 듣고 <b>소리(음소) 하나하나가 맞게 발음됐는지</b> 판단하는 모델의 최종 보고서를 풀어 쓴 문서다. 결론은 셋이다. <b>작은 CNN이 단순한 비교 모델을 꾸준히 이긴다. 같은 데이터 안에서는 그렇다. 처음 보는 데이터에서는 점수가 크게 떨어지는데, 그 대부분은 모델이 아니라 '틀린 발음이 얼마나 흔한가'의 차이 때문이다.</b></p>
+  </header>
+
+  <div class="keys">
+    <div class="key"><span class="l">최종 모델 F1 (테스트)</span><span class="v">0.474</span><span class="s">± 0.016, 5회 평균</span></div>
+    <div class="key"><span class="l">비교 모델(베이스라인) F1</span><span class="v">0.431</span><span class="s">5회 모두 CNN이 앞섬</span></div>
+    <div class="key"><span class="l">TH 전용 모델 AUC</span><span class="v">0.751</span><span class="s">전체 모델에선 0.53</span></div>
+    <div class="key"><span class="l">새 데이터 F1</span><span class="v">0.095</span><span class="s">베이스라인 0.070</span></div>
+  </div>
+
+  <section>
+    <div class="chapter">먼저</div>
+    <h2>이 프로젝트는 무엇을 하나</h2>
+    <p>한국인 영어 학습자는 같은 실수를 반복한다. "the"를 "de"처럼(<code>DH</code>→<code>D</code>), "zoo"를 "soo"처럼(<code>Z</code>→<code>S</code>) 읽는다. 그런데 본인은 잘 못 듣는다. 대부분의 앱은 문장 전체에 점수 하나만 줘서, 어느 소리를 고쳐야 하는지 알려 주지 않는다. 이 모델은 <b>소리 단위로 "맞음/틀림"</b>을 표시한다.</p>
+    <ul class="plain">
+      <li><b>입력</b>: 소리 하나를 중심으로 자른 0.3초짜리 스펙트로그램(소리를 그림으로 바꾼 것)과, 원래 나와야 할 소리가 무엇인지.</li>
+      <li><b>출력</b>: 이 소리가 틀렸을 확률. 정해 둔 기준(임계값)보다 높으면 "틀림".</li>
+      <li><b>데이터</b>: L2-ARCTIC. 외국인 화자 24명(모국어 6개, 한국어 포함), 전문가가 소리마다 맞음/틀림을 표시한 약 12만 개 소리.</li>
+    </ul>
+    <div>
+      <details class="glossary"><summary>음소 (phone) <span>말소리의 최소 단위</span></summary><p>"the"는 <code>DH</code> + <code>AH</code> 두 소리다. 영어에서 약 40개를 쓴다. 철자와는 다르다.</p></details>
+      <details class="glossary"><summary>스펙트로그램 (log-mel) <span>소리를 시간×주파수 그림으로</span></summary><p>가로가 시간, 세로가 주파수, 밝기가 그 순간 그 높이의 소리 크기다. 그림이라서 사진용 신경망(CNN)을 그대로 쓸 수 있다. 이 프로젝트의 입력은 64(주파수) × 30(시간, 한 칸 0.01초) 크기다.</p></details>
+      <details class="glossary"><summary>CNN <span>그림에서 패턴을 찾는 신경망</span></summary><p>작은 돋보기(3×3 필터)를 그림 위로 밀면서 특징을 찾는다. 여기선 4층짜리, 파라미터 약 26만 개의 작은 모델을 직접 설계해 처음부터 학습했다.</p></details>
+      <details class="glossary"><summary>정밀도 / 재현율 / F1 <span>틀린 발음 찾기 성적표</span></summary><p><b>정밀도</b>: "틀림"이라고 한 것 중 진짜 틀린 비율(경보가 울렸을 때 진짜 불인 비율). <b>재현율</b>: 진짜 틀린 것 중 잡아낸 비율(불이 났을 때 경보가 울린 비율). <b>F1</b>: 둘의 조화평균. 하나만 높으면 낮게 나온다.</p></details>
+      <details class="glossary"><summary>AUC <span>기준선과 무관한 '구분 능력'</span></summary><p>틀린 소리 하나와 맞는 소리 하나를 무작위로 뽑았을 때, 모델이 틀린 쪽에 더 높은 점수를 줄 확률. 0.5면 동전 던지기, 1.0이면 완벽. 임계값을 어디 두든 상관없이 계산된다는 게 장점이다.</p></details>
+      <details class="glossary"><summary>사전학습 (pre-training) <span>쉬운 과제로 먼저 연습</span></summary><p>정답(맞음/틀림)이 없는 녹음 17,379개로 먼저 "이 소리가 40개 중 무엇인가"를 맞히게 연습시킨 뒤, 그 모델을 가져와 본 과제를 학습시켰다.</p></details>
+      <details class="glossary"><summary>데이터 증강 (augmentation) <span>학습 데이터를 살짝 비틀기</span></summary><p>학습할 때마다 그림을 좌우로 최대 0.02초 밀고, 주파수 띠 하나와 시간 띠 하나를 지운다. 모델이 사소한 차이를 외우지 못하게 해 과적합을 줄인다.</p></details>
+      <details class="glossary"><summary>강제 정렬 (forced alignment) <span>소리 위치를 자동으로 찾기</span></summary><p>문장 내용과 녹음을 맞춰 각 소리가 몇 초부터 몇 초까지인지 자동으로 찍는 것. 실제 서비스에선 사람이 소리 경계를 찍어 줄 수 없으니 이게 필요하다. MFA(Montreal Forced Aligner)를 썼다.</p></details>
+      <details class="glossary"><summary>기본 비율 (base rate) <span>틀린 발음이 원래 얼마나 흔한가</span></summary><p>L2-ARCTIC 테스트는 소리의 13.9%가 틀렸고, 새 데이터(speechocean762)는 2.9%만 틀렸다. 이 차이가 4장의 핵심이다.</p></details>
+    </div>
+  </section>
+
+  <section>
+    <div class="chapter">흐름</div>
+    <h2>보고서는 네 질문에 차례로 답한다</h2>
+    <ol class="flow">
+      <li><div><div class="q">CNN이 단순한 방법보다 나은가?</div><div class="a">그렇다. 사전학습과 증강을 더할 때마다 조금씩 좋아져 F1 0.431 → 0.474. (1장)</div></div></li>
+      <li><div><div class="q">한국인이 제일 많이 틀리는 th 소리를 '듣고' 판단하나?</div><div class="a">DH는 약하게 듣고 있었다. TH는 전체 모델에선 못 듣지만, TH만 따로 학습하면 듣는다. (2장)</div></div></li>
+      <li><div><div class="q">모델은 어떤 실수를 하나?</div><div class="a">규칙으로 고른 예시 4개: "DH는 원래 자주 틀린다"는 선입견, 미묘한 억양 차이를 놓침. (3장)</div></div></li>
+      <li><div><div class="q">처음 보는 데이터에서도 통하나?</div><div class="a">순위는 유지되지만 점수가 크게 떨어진다. 대부분은 틀린 발음이 훨씬 드문 데이터라서다. (4장)</div></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="chapter">0장</div>
+    <h2>녹음이 모델 입력이 되기까지</h2>
+    <div class="steps">
+      <div><b>1. 소리 위치</b><span>사람이 찍은 경계, 또는 MFA 자동 정렬</span></div>
+      <div><b>2. 0.3초 자르기</b><span>소리 하나는 보통 0.09초. 앞뒤 맥락을 포함</span></div>
+      <div><b>3. 그림 + 마스크</b><span>스펙트로그램과 "여기가 판단할 소리" 표시</span></div>
+      <div><b>4. CNN + 기대 음소</b><span>"원래 DH여야 함" 정보를 함께 넣어 확률 출력</span></div>
+    </div>
+    <figure>
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <img src="data:image/png;base64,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" alt="한국인 테스트 화자의 DH 소리 스펙트로그램, 흰 상자가 판단 대상 구간" style="height:200px;width:auto;border-radius:4px;image-rendering:pixelated">
+        <div class="small" style="max-width:40ch">실제 입력 예시. 한국인 테스트 화자(YKWK)가 <code>DH</code>를 <code>D</code>로 발음한 순간이다. 흰 상자 안이 판단할 소리, 바깥은 앞뒤 맥락. 아래쪽이 낮은 주파수다. 최종 모델은 이 소리에 <b class="num">0.98</b>(틀림)을 줬다.</div>
+      </div>
+      <figcaption>"원래 나와야 할 소리"를 같이 넣는 이유: 같은 소리라도 DH였어야 하면 틀림, D였어야 하면 맞음이기 때문이다.</figcaption>
+    </figure>
+    <div class="note">
+      <h3>공정한 시험을 위한 장치: 사람 단위로 나누기</h3>
+      <p>같은 사람 목소리가 학습과 시험에 다 나오면 모델이 목소리를 외워 점수가 부풀려진다. 그래서 학습 12명, 검증 6명, 테스트 6명으로 <b>사람 단위</b>로 나눴다. 테스트 6명은 다른 논문들도 쓰는 표준 6명이다. 한국인은 테스트에 1명(YKWK)뿐이라, "한국인 점수"는 사실상 한 사람 점수다.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="chapter">1장</div>
+    <h2>단계마다 조금씩: F1 0.431 → 0.474</h2>
+    <p>틀린 발음은 전체의 14%뿐이라 정확도(accuracy)는 쓸모가 없다. "전부 맞음"이라고만 해도 86%가 나오기 때문이다. 그래서 틀린 발음을 기준으로 한 F1을 본다. CNN은 시드(초기 난수)를 바꿔 5번씩 학습해 평균과 흔들림(표준편차)을 함께 보고했다.</p>
+    <figure>
+      <div class="chart" id="chartF1"></div>
+      <figcaption>L2-ARCTIC 테스트 화자 6명의 F1. 막대 끝의 선은 5회 학습의 ±1 표준편차. 비교 모델과 '전부 틀림' 기준은 학습 무작위성이 없어 선이 없다.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th>모델</th><th>정밀도</th><th>재현율</th><th>F1</th><th>AUC</th><th>한국인 F1</th></tr></thead>
+      <tbody>
+        <tr><td>전부 "틀림"으로 찍기</td><td class="num">0.139</td><td class="num">1.000</td><td class="num">0.244</td><td class="num">–</td><td class="num">0.215</td></tr>
+        <tr><td>베이스라인 (MFCC + 로지스틱 회귀)</td><td class="num">0.335</td><td class="num">0.604</td><td class="num">0.431</td><td class="num">0.776</td><td class="num">0.461</td></tr>
+        <tr><td>CNN, 처음부터 학습</td><td class="num">0.383</td><td class="num">0.550</td><td class="num">0.450</td><td class="num">0.790</td><td class="num">0.480</td></tr>
+        <tr><td>+ 사전학습</td><td class="num">0.390</td><td class="num">0.572</td><td class="num">0.462</td><td class="num">0.800</td><td class="num">0.486</td></tr>
+        <tr class="hl"><td>+ 데이터 증강 (최종)</td><td class="num">0.396</td><td class="num">0.592</td><td class="num">0.474</td><td class="num">0.812</td><td class="num">0.499</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">
+      <h3>솔직한 해석: 개선은 확실하지만 작다</h3>
+      <p>사전학습과 증강은 각각 F1을 약 0.012씩 올렸다. 시드별 흔들림(약 0.01~0.016)과 비슷한 크기다. 다만 같은 시드끼리 짝지어 비교하면 둘 다 5번 중 4번 나아졌고, 최종 모델은 5번 모두 베이스라인을 이겼다. 최종 모델은 베이스라인보다 <b>정밀도를 0.06 올리면서 재현율은 거의 그대로</b> 유지한다. 경보를 덜 헛되게 울린다는 뜻이다.</p>
+    </div>
+    <p class="small">판정 규칙(예: "평균 F1이 높으면 증강이 도움이 된다")은 결과를 보기 전에 <code>results/augment_dhth_protocol.md</code>로 커밋해 두었다. 결과를 보고 기준을 바꾸지 않았다는 증거다.</p>
+  </section>
+
+  <section>
+    <div class="chapter">2장</div>
+    <h2>th 소리를 '듣고' 있나: F1로는 안 보이던 것</h2>
+    <p>테스트에서 <code>DH</code>는 57.5%, <code>TH</code>는 44.1%가 틀렸다. 이렇게 자주 틀리는 소리는 모델이 <b>소리를 안 듣고 "무조건 틀림"이라고만 해도</b> F1이 높게 나온다(DH 0.730). 실제로 모델의 DH F1(0.729)이 그 값과 같아서, 진행 보고서에서는 "DH/TH는 소리를 못 듣는다"고 썼다.</p>
+    <p>이번엔 질문을 바꿨다. <b>같은 DH끼리만 놓고 보면</b> "원래 나와야 할 소리" 입력은 모두 똑같다. 그런데도 틀린 DH에 맞는 DH보다 높은 점수를 준다면, 그 정보는 오디오에서밖에 나올 수 없다. 이걸 AUC로 쟀다.</p>
+    <figure>
+      <div class="chart" id="chartAUC"></div>
+      <div class="legend"><span><i style="background:var(--ink-3)"></i>0.5 = 소리 정보 없음</span><span><i style="background:var(--sbl)"></i>구간이 0.5 위: 소리를 듣는다</span><span><i style="background:var(--down)"></i>구간이 0.5에 걸림</span></div>
+      <figcaption>음소별 테스트 AUC. 점은 5회 평균 점수의 AUC, 가로선은 부트스트랩 95% 구간. 구간이 0.5 선에 걸리면 "소리를 듣는다"고 말할 수 없다.</figcaption>
+    </figure>
+    <div class="table-wrap"><table>
+      <thead><tr><th>모델</th><th>DH (916개)</th><th>TH (222개)</th></tr></thead>
+      <tbody>
+        <tr><td>사전학습 CNN</td><td class="num">0.607 [0.571, 0.641]</td><td class="num">0.534 [0.455, 0.614]</td></tr>
+        <tr><td>+ 증강 (최종)</td><td class="num">0.611 [0.576, 0.645]</td><td class="num">0.608 [0.529, 0.682]</td></tr>
+        <tr class="hl"><td>DH/TH 전용 모델</td><td class="num">0.619 [0.583, 0.654]</td><td class="num">0.751 [0.686, 0.810]</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">
+      <h3>두 소리의 사정이 다르다</h3>
+      <p><b>DH</b>: 모델은 처음부터 소리를 조금 듣고 있었다(AUC 약 0.61). 그런데 절반 넘게 틀리는 소리라, 최적의 기준선을 그으면 결국 거의 다 "틀림"이 된다. F1이 이걸 가렸던 것이다. <b>TH</b>: 전체 모델에선 동전 던지기와 구분이 안 된다(구간이 0.5를 포함). 그런데 같은 데이터로 TH/DH만 학습한 전용 모델은 0.75까지 올라가고, F1도 '무조건 틀림'(0.613)을 넘는다(0.672). 정보는 소리 안에 있는데, 40개 소리를 한 모델이 같이 배우면서 묻혔다는 뜻이다.</p>
+    </div>
+    <div class="warn">
+      <h3>주의: 구간이 실제보다 좁을 수 있다</h3>
+      <p>부트스트랩은 소리 하나하나를 독립으로 보고 다시 뽑는다. 실제로는 테스트 화자가 6명뿐이라 같은 사람의 소리끼리 비슷하다. 그래서 진짜 불확실성은 표의 구간보다 클 수 있다.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="chapter">3장</div>
+    <h2>모델은 어떤 실수를 하나: 규칙으로 고른 예시 넷</h2>
+    <p>좋은 예시만 골라 보여 주지 않으려고, 한국인 테스트 화자(YKWK)에서 <b>규칙으로</b> 골랐다. 최종 모델(5회 평균 점수, 기준선 0.55)이 가장 확신한 적중, 가장 확신한 놓침, 가장 확신한 헛경보, 가장 확신한 정답 각 1개다.</p>
+    <figure>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
+        <div style="display:grid;gap:6px;justify-items:start"><img src="data:image/png;base64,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" alt="적중 예시" style="height:180px;width:auto;border-radius:4px;image-rendering:pixelated"><span class="small"><b>(a) 적중</b> · DH를 D로 발음 · 점수 <span class="num">0.98</span></span></div>
+        <div style="display:grid;gap:6px;justify-items:start"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAGACAIAAACLM99qAAAaJUlEQVR42u2daXCVZXvH3w/t9O30/dhpO9NOpxCykIWEhD0hCUT2HZTVBUV2CEsgQNgJSUgeXxdQUEBFRUAUUFAWUdx9RRbZZREV15l23rYf2trptNN25jk9Pu//d6JnWjuPr/6Z3zfOec657/t3Ply5rvu6flE0IxByViptHlDa/lrJ2rhOaHtvIBTOBtVK2/Utwn/+RP9l1QdCwTyl3bo0aFKyVyvtmsGG5u/lF5bDcvzey9Hh0TVJeu1dKPQ7ME/o/6Iy5MhsYcSrM4SqF2qU5xcIvfctFPh9Oj25Qui4bVUSy2E5LIflsByW4+coR8mkQOg4TclZofDjqQuX0WGOQl2y1irhVnbdsSwJD77vAYUHP+7tycLIY9OFQYeqBX7WhHcnCUNfniVU7q0Vuu9cmiRcUfuHG4X82kBoc9/3k7GhRWhzfyDkbV4rUN/O25cLlsNyWA7LYTksh+WwHJbDcsQrR7cxgdBjpEJdGHRlr1KoVNFMhWEzlQq3Mvqle+5eLFTuqRWGHZ0pDDpcLQw7OkugQDz44a/MFEa9Nl1gANzpqRVJGJyHpPMjZODKMJV/eijYWi9Ev09I6TNLBMthOSyH5bAclsNyWA7LYTnilaPD3EAomK+0X6owcGXCjMecW6ekkyIKtzKjJUjCZdz0Qo1AXZgeG3BwrtD3wHyBz+mxs07g9+HW5z7SkCRcEVfafpnCPcxsVKhL2wcUBq7dd9YJffbXCJbDclgOy2E5LIflsByWw3LEK0feokDIX6BQDn7FzCaFB88kX/TIQ1oLZaPaRUvuQkp31QnRRFdI7+cXCD2fXSwwQcX0WNHjq4UuTy8TCh9bLUQTY62VCeYvVFhqyR8hA1d+5/LnFgkMtplitByWw3JYDsthOSyH5bAcliNeOXipiaV7LO+jUrmLwRKleIqS2aC0Fsq2XR8kiYaFIQwmmWrqsn25ULxtlcBt5WWt7I1NQsmTK4Ueu+qEnE1NSRJyrA2+lxShPn486byGQhc/sVLgz8lyWA7LYTksh+WwHJbDcliOeOUomRwIxVOVjjMUtk5gAi+vVmG5IUPiqAQh4VZ227EsCZNhlINhKjeo4rlFyp5agZ/FFgwsW6QcJU+sTJLQHekxHmqKHyF+cum8htplBEqbexXLYTksh+WwHJbDclgOy2E54pWjrP9aobxTrdCzfLnQfXTwvZQOXSeUVa4UKBnbB4RbGQ1cu+1YKlCFXvsWKigT7P/SXIEpvZv21wj9Xpwn8FITBYp+23BFTPJx7W3vUXh5jMWFvBzFy2NMlPLPCpbDclgOy2E5LIflsByWw3LEK0d58UKhIrtaaT9HqPyrKQKfU15YoxQtELrcFggMsRKXmiJldvlb6gWmvvK3rBW49ZkPrRMYSDMVxwtLlJXviooSroit35hCy1us8E8GLC6kLgxuKRCLQS2H5bAclsNyWA7LYTksh+WIV46qPx4n9PqLSUJF3lyh6g9GC5V/PVWgUhX58wSGskzFhVuZs6kxScb6FiFFWIg0Egvj2LKt8DGl6LHVChJ4OQ83CgwLM5q/JRHK4uB56Yvt/EqHNSuDGoWSuwOB+1w4S2ExqOWwHJbDclgOy2E5LIflsBzxytHrTyeCO4G+puqPxgq9fzVBqMyYKZSX1Aqd7wiE1i41/U4UmsYoU5bcFf732f8u1CVajBjC1zBs5nUpfkO2YGDoyDLK0hEtAn9gPbvXCWWVKwQK1HV8IHS+XbEclsNyWA7LYTksh+WwHJYjXjmqfjlO6P0nE5Rf3SpU/eEYgam4Xn8+SehZulRovzwQWgtlo03lGLiyQRtbJ7DhQuenVggsLmSajcEtA2Am+bI2NiVJhLK4jFRQo7D4MkWiFH8yYFlneZfFQunABqHHqECwHJbDclgOy2E5LIflsByWI145qEJlu5lCRcF8JadaqPyb6ULVL8cKvNTEosDWygS/OwRlCo1t3ShQ2TNLBDZ97vr0MoG6sNVatD1cSFTB1soEmYpjOz8Odu06Qelyq1I8WSmapVBWy2E5LIflsByWw3JYDsthOeKVo9ef3SVQDoZPZf3qhZ4VK4SK3LkC00gpxl5i/Ey4ldGGawxKORqTwWTZ7iVCqmZwC4TBh6sFDrZhwwV+w2hZYSI4vycQeGBFMxUm51IcPN6VzsWnrDWK5bAclsNyWA7LYTksh+WwHDHL8ZeThYqs2UJ550VC6ZAmoaxqtcA0W1mfNQLTbGyIxsRb5+3LhfJnFwkMQZlUY+DK11Cgm16oETo/tVz47gbcrQ3jYRqSx8wWDAXzFT6HjefYJCLzwWbBclgOy2E5LIflsByWw3JYjnjl4NUjwsCVJWWlw1uUgY0CrzAxoIpKEJJIU0UuCPFaEY+HqTiO3qFkTKFxzA/bZLNske22o6FvuCL+MLgbbELNlnZM4KVocodQnz+MoS/PEiyH5bAclsNyWA7LYTksh+WIV46eZcsEFgXyuj5DLMK2ZXwOm5SxmUIi8KsPkjCplr2pSeDxcNAOBUpnhE/B1nqBgSIl4zAeBpwskUxRpIhjbv9IgxBNUoaU7V4scKSQ5bAclsNyWA7LYTksh+WwHD82OTjgs3Rwk9B5YiAUT1E6Tlc4aIcXclialg0SgV8kIcRQjReW8rfWC2xLTTl4qDyeaOu3EJY28kpV9PCoewh/GPx0tr3jSCGulKE+Q/SKPbWC5bAclsNyWA7LYTksh+WwHPHK0W10IKQTuLI0jXAADJ/MILDdhmYh3MroxSeGskx9dXx8lcBt5Wv46anaw0FEjDLlN4wmxlqTg00QOOYn66F1AtXku9L5GTD4txyWw3JYDsthOSyH5bAcliNeOcKx91FSlO41K/xCTBpxHA7Hz7BUjkVvCTkiz+m+s07gEB2GatHUVwjlYBBI7dgwjskwrost8Dh2KK9WSTG4FHTYWi/w4JlQ5NWs/i/NFSyH5bAclsNyWA7LYTksh+WIV44UYzjTCI1YmpazqVFo92Czgu3IWa601t46mo5i4o3HzGI+vosBXjqNs9NpTse1t13fkoS6h1Apjgvi1SwWMvKYBx6aIwx/ZaYw4tUZguWwHJbDclgOy2E5LIflsBzxykEVWHbGjWZAxW3lQE0ePNvDMbRmmorP4RHyNZSj5MkVQu7mBoGr4G7whxEdFBqSovCRzfJQIsk22V13LBNYAsjiQrb2ZlEgtbMclsNyWA7LYTksh+WwHJYjXjl4/Sb3kQaBaS3CZA8PjCk9DpJhuWG4lbl1QRI+J3u1QjmoL8N4JtUYlPJSE5OFfHK01UK4In7n3MUKn5y1cZ3A1CD1ZajPNg3cH8thOSyH5bAclsNyWA7LYTnilYNhGF/UY1edwAswfA1L7himFk9VePCJYTzfWYDITaT0bAxNEfmunE0K04elu+oE/jA6zAuS8JpWSN5ihSk9jsxJ5woTz5Tt85hQtByWw3JYDsthOSyH5bAcliNeOfhhDISYyOEFIRa0MSTmsMyCGoWNCcKtjH5W3uYGgVd0+J27bF8upNO4gaEsRWRgHx29ExINGltLvHF/mHhjmo0/y97PLxAGvDRXGHxktpDiUpPlsByWw3JYDsthOSyH5bAcscrBUZ0MnxgaUSAW2PE1TFl1mBsILBwMtzIadPH6TYrROzhmNmXg+ExuNKXnc1g0yeE35c9+S+KaFprlcX9Yutdn/3whxTUnNFyoeqFGoApDj84SLIflsByWw3JYDsthOSyH5YhXDn5FXnNiS2WGqQwL87coKZo1I3jLBInEW2TLuLBuO5cKvJrFQkZuBwdqUgUmqJiuY7khQ1nuIQegptOEmi0YGNgzlB3y8myBbRosh+WwHJbDclgOy2E5LIfliFeONvcGChJLbA/H7UgngUddePWI70q0YIioSTlY9MZjJsNemSnwNSywY/MCXjQqf3aR0HvfwiSJUPaBQOBVKA7+4Z8VuKtsG8H9YRqSPwPLYTksh+WwHJbDclgOy2E5YpYj1XcSeLGHaTYmn/jxLHpjko9LDbcy2uht6MuzBBbGsX3zbe/dJdz8+jSBYSFDxy5PLxMYcDKBF23xlghlsYfptJZg8M/LUdFW4CEM7AnPwnJYDsthOSyH5bAclsNyWI545WBpGo+H4SWTT2xDwPRP2TNLhJyVgcDtSFwBiiyDT6YKDMz6Hpgv8DkssGOZIIPbFCH6dzaVS6QSUaBZcreSt0hhC2wOHGWrC74rs0nhHzUsh+WwHJbDclgOy2E5LIfliFcOjqjhUtnOIJ3gLZ2Suw5zAqE1OaIt7Sr31gr89D77a4QhR2YLqVTQBgcMv1kQmU4DiGgTBwbnIWw/0elOhQKVTFKKpyiF1UrHGQrPwnJYDsthOSyH5bAclsNyWI545WASa+DBOQI3ccxbU4Q5JycIDC95jYctGJg0Crey5MmVSXj9Jvq/IQxc2XCh+846geV9351CC6H0KVpURFadKBNc3yKwfV7Had8PW4RzVxkS8zXEclgOy2E5LIflsByWw3JYjnjlGP/O3cI4wNes+OAWYeaJWwUW4fHguVRelwq3MnqovNTE0JFB6YCDcwUWMvZ/cZ6Q4goTGlIwuGXr6syGb/kfOXQ4EANXhpeFs5ROEwGe0/l2cIeSIpS1HJbDclgOy2E5LIflsByWI1Y5Hrs4QNh+qZ+w/0ovYdvF/sKME7cJTEcx4GTwxgLEcCujgSKPOZ0kHy8jUQ4OGeq5e7HA5/Cz2MYiWjKYGB2KMT9s3hdVKoSJtxShLI65aJZSMlkpmqlYDsthOSyH5bAclsNyWA7LEa8ctafGCr8+O0xYf26IsOjUWGHCu5OEQYeqBRYXZq0JBAZ44VZGW6Qx7cdVjDw2Q2DhINNsXAWLC5nS4xhOFjJG03tcUQgbi2esbxHYpoEq5C9QePEpf6GSW6dYDsthOSyH5bAclsNyWA7LEa8cjWdGCk9c7C88fGGQ8ND5wUL9mVHCtBO3CQw4U4wCaqVMMPoaHiGLFDledNRr04Rxb08WZp24VeCTqd3Nr00TqG80PE40lUBDcDZKYLjLS1881HbNCts9pHjOUsVyWA7LYTksh+WwHJbDcliOeOVYf26ocB945sM+wqMXBggtZ0cILC6seG6RwGEzDHfDrYwGk4MPVwtMxd1/bqjA0kY2vJ70/h3CxON3ClPev10YdLhaYIlkdEBpYkUY3snSRu4GfzxsR57OmB8OEOJFLMthOSyH5bAclsNyWA7LYTnilePec8OEPZerhFeu9hQOXOkl7LjUV1h++haB4SV1YclduJXR0JHJsIWnxgnrzowQqNTS06OF0W9OFW55fZrAgHzUa9OF8ucWCcOOzkwSriiqSwhTcWwqxyGg3EO2zOCQoT775wss67QclsNyWA7LYTksh+WwHJYjXjmOXu0pvH6tTDhytUJ47VqZcPBKhcBw99bf3CX03rdQGHlsuhBuZbQ9HFvRTTw+EWgIOvrNKQITijx4NqRguMuNZku76FGFK6JAPHgm5zKCQMjbslbI31IvcPgrRUwRyloOy2E5LIflsByWw3JYDssRqxzvfNRD+PKzAuH0x12Erz8rEC5+0kk4fr2bwHYP80+OFxgWhlsZTWuxTHDtmVHCqg9uFrZeGCg8enGAcMfxOwUWDvJCF0sJ2RQ7Omo0XBEPlWE8YYoxGiSH8AfGnxNLG8e+NVmwHJbDclgOy2E5LIflsByWI145/uPrTOGbL7MFvob8wxe5whvXSoUlp8cIqRo3zBHCrYy2PKg7PUbYeH6wQO14EWvD+SECLyNRFzbXnn7iNmHa+wpTiRyD1PHxVQKb03GkEA/+ljemCixbHPPmFIFKWQ7LYTksh+WwHJbDclgOy/Fjk+OH4p+/zBaOXi0XeEGIW5Zob72rLgkH//DC0qhj0wWm0NadHSFwGA8DPB4GX8MrXtFgOFwRfxhs7c3PYrs6DiJKJySm4tx5y2E5LIflsByWw3JYDsthOeKVgxeW3vqoVGAKja/hNae9l3sL950bJtx1fKLQdccygc2g2fKAF3L6HpgnUEQ2QRj71hRh6vu3C+kkuhjcRoPhcEW8jDTg4ByBxY6rP7hZmHdyvLDyg1sEtizfemGAwLJOy2E5LIflsByWw3JYDsthOeKV4/KnJcIHH3cR3v2ou8Diwn2XewsMFCkHj4fDO8OtjJbcMZxL0TgbTdOGvzpDYIJq2NFZAg++7JklAq8wMXRkC4bsjU0C02MNZ0YJDJvZpJtCc1gR25GzINJyWA7LYTksh+WwHJbDcliOeOVYdnq0wMYEbL7GFthMfbFQb+GpsQJbyLW5NxDCrYwmlooeXy2woUD2qkDgdaDRb0wVOO6U4WXFnlqBT6bi0VYLXFFIzalxwq4P+wi3H79T4B4yIOfPgLCI03JYDsthOSyH5bAclsNyWI545Zj8/h3C7BMThAfPDxbYFLvhzEhh8ekxAi/ksFVBa3JED54DaXJWKmy+xrZuDID5ri7blwtUk7qUPLFSuGl/TRJe0wqhHPyTAVv1HblaLrDlHzkGTlzvJlgOy2E5LIflsByWw3JYDssRrxyTjk8UOERn/bkhwqbzgwTq0nx2hMACO47GzGgOhHArM+4JkrR7sFlZFwgcw8nQMfeRBiHn4UaBTajzt9YLDFz5faJXlcIVUUReK+IA1J2X+ggvXqkUDl+tEFgMeuhKhcAhTJbDclgOy2E5LIflsByWw3LEK8cD54YKTKqxsVpwdrjAJm53v3+HwDI4BpMcNhNuZbsNzUmKt60S2twXCFkbm4T2jzQIbde3CJkNgcAmbhkbWgSG1llrlJxV3xKuiGqyiRuTary+xTYNhM8Z9spMgU0ZLIflsByWw3JYDsthOSyH5YhXjus3ioR//KK98Lef5wscxnPjRqFw6npXgUEX20kzORduZe99C5JwgzIbA4EhKJN8DKTb3hMITLyl8xrK0eb+bwlXlLVxncBmCi9c7iUwYXbyelfhsxuFwlefFQhsR04sh+WwHJbDclgOy2E5LIfliFeOg1cqhb/7PE+49EmJcO3TjsLlT4uF9653F1jituDUOIEBFdtbR8dwhvB42NyBxXwUiCm0st2LBbZOGHhwjsAkHwsfM1oCgW3mWCb42WeFwr9+lSX8UA3KLYflsByWw3JYDsthOSyH5YhXjh/qQfyKH33aUXjzWqkw5+QEoWBrvRBuZTTgzN3cIPQ7ME9BSo+BKw+eQTI/q+eziwVeT6J2nZ9akSRcUc6mJoE/FQb/T13qJ3BXufO//TxP+PsvcoWLn3QSLIflsByWw3JYDsthOSyH5fhpyPG/46UrlQKDwHAro4FiqoGaOnqn/cONAi8R5W1uEBhIU1YO0WFT7MGHq4VoO4ZE4SOuZu35sEr45EaRsPnCQIFFnLwK1XJ2uLD09Ghh94c3CZbDclgOy2E5LIflsByWw3L8nOV441qpwIAz3MpoeMnLUWxekL8gEFi6RxHZJKL3voUCLyOxBTZH5kQlCFdEfVnwF+/pWA7LYTksh+WwHJbDclgOyxGvHL/9Ilf4oRJv34BPbxQKj14YILQmR7TBAa8nMc3GZgpsncDn9NlfI7C4MJpCC+GgUI66iQbM4YpKnlwpWA7LYTksh+WwHJbDclgOy2E5/u+h7L98mS18/XmBcOrjrgLH/LAsj6V7CTkiLQ/YpqHL08sEXj1im4ZoW4SQrHqlXbOSt3mtwEtW/IZs2E01d1zqK1gOy2E5LIflsByWw3JYDsthOf4/+Kcvc4S9l3sLHAU06HC1wNGhgw5VC+XPLhLY1o2DdlgC2Pn2QOgwV2HijZIxII+2526tYdy2i/2FJy72Ex69OEDgoB2GxFc/LRZ48entj3oIlsNyWA7LYTksh+WwHJbDcvz45fi3r7IEptl4yf/6jY7CMx/2EZrOjBSYsmLgl85Y0My1gcBDLXp8tVBQEwid7lKyHlonMJDmBaqclUGScEWZD60T2ARh7+UqYcuFgULTmRFC45mRAq8wbTw/WOB1KcthOSyH5bAclsNyWA7LYTnilWPnpT4CB8Dwcj7fxaQRSwAfPD9E4AjSCb+ZJIRb2WvvwiSVe2oFtkXIWhsI2WsUNrNmcWF+rdJha70Q/W4h+VvWCu2XB0laa28db5otReLNclgOy2E5LIflsByWw3JYjp9NCwam4k5/3EW499wwIdzKaCpu4KE5AhNd0cMIYXhJOXhgbJRQvG2VUPjoGiEjCIScTY1JwhVlb2oS/v2rTMFyWA7LYTksh+WwHJbDclgOy/HjgeNFw62c8O6kJN131gkcHcpjZjMF6sJwl8m5jA3NQrQ9RAhD4s7blycJV8Twm82sLYflsByWw3JYDsthOSyH5bAccfHNl9kCG16HWznmrSlJ2twXCCwTzFkRCBz5yUtNbNPAokAKxMbZbABR+NiaJOGK2Dh70/lBwvpzQ4Qlp8cIHMbDdz1+sb/ARCk/3XJYDsthOSyH5bAclsNyWI545Xjo/GBh/+VeAi8jsZTw6NVy4dCVCuHAlV4Cn/PAuaFCuJXR1tVMs7FlG1swMGHW5oFAYHDL5g599s8XmAjkCNJoyWC4oiFHZgsDDs4VKH3fA/OFkcdmCGxRwc+KjmINYfGl5bAclsNyWA7LYTksh+WwHPHKwUEyZbsVbgfbN7OcjgNy+BxuPTc63Mrol+YGcUAO01rpNErg2qMhdMiqD24W1p4ZJdx5fKIw7OisJOGK5p0cL4x6bbow/t27heqTEwS2seCn158ZJbBNw+g3pwiWw3JYDsthOSyH5bAclsNyxCsHt4wJoWiJXmtwW8e9c7cw+MhsYcDBOQK1C7cyumU37a8R+Jxxb08Wyp9bJHAUEEPi+SfHC0wNHrtWJvAIo+qEK3ruwyqh+ewIge3hXr5aLrCwsu70GOHYtZ7Ce9e7C/wjguWwHJbDclgOy/FzlOOn989yWI7fYzn+C0eUnASP2hCaAAAAAElFTkSuQmCC" alt="놓침 예시" style="height:180px;width:auto;border-radius:4px;image-rendering:pixelated"><span class="small"><b>(b) 놓침</b> · F가 일그러짐 · 점수 <span class="num">0.007</span></span></div>
+        <div style="display:grid;gap:6px;justify-items:start"><img src="data:image/png;base64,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" alt="헛경보 예시" style="height:180px;width:auto;border-radius:4px;image-rendering:pixelated"><span class="small"><b>(c) 헛경보</b> · DH를 맞게 발음 · 점수 <span class="num">0.96</span></span></div>
+        <div style="display:grid;gap:6px;justify-items:start"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAGACAIAAACLM99qAAAbK0lEQVR42u2dZ5RV13mGHWc5sWMnTpw4y+lhBmaGGYYyMLTpQ++i995hqEMvQ2eAK2EBFshIVkMFVVQQCPVmIXoHUSWBkJ260pyeldhrj68O73Mxdy07Obbzaj3/dO65e/Z+7o+Pr+zP7TjbSZh9eIhQuKNGyF2UUBYqjWcorQcrrYYoxeXLhJK2i4X//qX4L50dy1qtcOebVimN5ihZq5T6tUqjecrnLIfl+CWUo6xB1Wfkz1IazhBKm1QL5X88Qaj4/TFC+Z9PFip+b7RQ0naR0HJ4Qmg2+TMsh+WwHJbDcliO/49yvHC+QvjmyV5C5a45Qt68hNBijFI4UuEzjWcqrQYrJaVLhbC55fWmJCltPk8o/9NJQln2dKHyayOFsqxpCiQrz5giUI782Qkhe/lnhPU3mZEQcpYpGZuVnBol+uZA3nwlY6OSebuSs1SxHJbDclgOy2E5LIflsByWI1451p/oLQzdP1YoenyhkL0ioaxUWg0FCFwZvLUYpTQfq4TNLe68OknBxITQcpjCby9tOkdoPTAhtO2nlLaYJxT13iBEA9dANPgM6+dPhYeau1gpGK9QxHTIW6DkVyuWw3JYDsthOSyH5bAclsNyxCvH2IMjhWH7xwhtdy4SGqxN3JLm45SinuuENgMSQnH7lQKPuU6OiuVJuGVM8rUYrZS0WSRwPW37KkwE8lNt+ilFXdYkCevneyhZabM5QlHXNUJJyVKBQhd1WyvwZxD9sQUsh+WwHJbDclgOy2E5LIfliFeOh850EtYc7yN02ztdaLg4ITSdqjBUa9NfKepRK5QWzBXKsqcJYXMr/mhCkpLSGqEsf7ZQnjlVqPj6aIHBbfRbApW/MUQoazRLQZKvpGhJkjq5K5cLRbdtEJhQpED8OfHgWw5VUiQ48VOxHJbDclgOy2E5LIflsByWI1453rpYJGw62VNg4o0lZUzbMJRlWFjcYaWQouDvzyYJdXJEWo/K8mYKFV8fI7T/lX5C5VeHK785TGj3xUEC31Pxh+MFtkJFhQvrZwIvhdB/MlEobT5XaTxbKG63XCjqXiuUlNUI5fWnCpbDclgOy2E5LIflsByWw3LEKwcD1wVHBgotdtQIbL9hwV+KZM+ghMBwruIb4wQeWNjcG87sCwOULw5WPt9fSfEpVaHdr/ZXfm2QQH0rvzZKiKpTt/5fHyRQuxRDIrA/Fb87SsEgCTZr8Rl+u+WwHJbDclgOy2E5LIflsBzxyrHxZC9h/MGRQutHFwsNlyQEFuG17aMw8VZSvEQobVotVP7OSKFuc780OAkPo/LLQ4R2XxgoVP7WcCH6zjooGQ6VQxmi4yEC0dRdXSj+jbFCu8/3E3hg7b40RKj8ylDlywDP8M2Ww3JYDsthOSyH5bAclsNy/LzJ8djZDsKSowOE8qfnCRyOzKEDHPGcIs2Gsryy3JkCy/vC5t5w9kyh/fYI5SvDFGhHKv5gnMBnSpvNFdiwFB3GfTM50jkwysqxd/zbGbiyRJIhseWwHJbDclgOy2E5LIflsBzxysFh1sP2jxWKn1gosCiQw6yLuqwWUrT9d1ollBQtFsryZgl1460j6SgeBovnKFCKLUPBX4pEIA6D1/MwuK386ogkdXJT368q6ZQk8idX3HGVUNJ6oVBcsUworzdZsByWw3JYDsthOSyH5bAcliNeOTiCYdHRAUL756qFZpMSAq/VIfwURwPwzyjLnSHUDVyLCMThBWwQ4ptLC+cLbI7ipT7F5TUKDoNjEUpbLkgS1t96QEJg61FRr/UCCyv5nhSj+vBmDpXj+G/LYTksh+WwHJbDclgOy2E54pXjgTOdhafPtRPY1JS1dZ2QuzAhUI6CCUrhKCVFUIojrJMjUlzIwdkpRgzgmDmcrrRJtYJBCRwDnUqOFUJ0JXUD49qtEKgmVUhRWNm4WuAYPo7ALu60WsGaLYflsByWw3JYDsthOSyH5YhXjmmHhwq7PqgUWCaYuXmDwIHXTLPxgpyS0qUKhixHC+yiZXbRwkEeKhNUDIn5XdSFh8EgOXrRToC6RMUN6+f4PAac/PGkCHcx8LrRnITQcoSSosEMAlkOy2E5LIflsByWw3JYDssRrxw99k0Tqo8MFgp3LBXY1NRwqZIizYZLQIvLlwkcb82yvLC50cYnbnR5/SqhpNUCBQdPWVsNTQhUgUksbn10lF5YP0stm1YpjeYq+bMV/izrbVKyl98a/tOD5bAclsNyWA7LYTksh+WwHPHKUXOsv9D7tSlCu+eqhcwNCaHenUruIiVvnpJOKSHHZIfNjTZQ8eJS6kI1C0co/BTfTF14SWqziUpOzWeE9fN48hYoDdYoWavT4K51QoO1CSFj8waBP3jLYTksh+WwHJbDclgOy2E54pVj/YneQreXpgudds8S6n9rvZD77TVC/XUJITOh1F+vMJzjYYTNjbZC8VNs9eERthilcMgdZaVADFz5M6j3zc8I62/wwzO7EYagudvX3JJG96wSGt69Vsi/d5WQTumn5bAclsNyWA7LYTksh+WwHPHK0f+tiULPl6sEfhkPnqFRvY0JgQJxQQzwePCUo2CiwgF2Taco/BQFYqKLAw4YEvNnUPDgsiRh/W0eWyQ0f2iZwFF9/GeF4scXCh2erxYqds0VOFaDxaCWw3JYDsthOSyH5bAclsNyxCsHw1Q+xItCWb6WvVJh+RoD14zNCr+ryXSlbuBapF2qyTSFR8jrgqgCBWL6kMlCJufytq8WWjxUk6RO7oeXCvzx5G1X+KmKZ+YKpU/OV55S+CnKajksh+WwHJbDclgOy2E5LEe8crC8j4mcFI00OEImjVj0xnQU38Pj4aU+dQPXIiPbmAxjo1GKC2kwIo0pNIa70fakOqALQ/SoKGH9ze5fLjS5b4XQ/MFlAhNmZU/PE4oeXyi0fnSx0OqRJQK1sxyWw3JYDsthOSyH5bAcliNeOTI2JgTqkrVSybhdaXzvKoFNMlmrFCaouNFFXdcKdU1NkUQXw1QeM8dSs10qnUs3S5vOEfjtDNGjRx7WH03FBdI51NaPLhEYuJY8sUDgM8VPLBCoi+WwHJbDclgOy2E5LIflsBzxysEUGo+QQSkLB9s8tlho/J2VAj/FAJhhc8F4JWxuNM2WN19huo7PpCgcxHVBLUYrbQYoTPux6Su6M3XjrXcuEnhg6TxT8qRSuWuuwPcwcKWalsNyWA7LYTksh+WwHJbDcsQrB4v5KAfbk9jSz/YbJpZYPJe9rVbgEXKFdSMMImPUogMOAgy/OTSNicAURYGzFCqVTuItGkb+uKlJf04s0Cx7ar7AY2bg2u7ZOQLLBPkehruWw3JYDsthOSyH5bAclsNyxCtHg9qEkLNM4aGylJBpm6b3rxAafGu9QO1YhMfxzWFzbwiAISu145o5pJs/DO5GirHUkIwJxWizUFg/D4PhZTrtSdF2qUDn3bMEhrssN6RklsNyWA7LYTksh+WwHJbDcsQrR/aKhJDiShgIxKRa4Y4aodE9qwVeEpO5PiHkbFsrtHxkiRA2N/qndnxhtsDBakxHMfym4gUPLBeyt9YKTB8y8RY98rB+fhdHv7FhKcXAhTTGK7A5isPp+GO2HJbDclgOy2E5LIflsByWI145irrXChzWzOQTg65ue6cL5c/MExhQESaEmHyiHCxxI+mUyrGJiO/hqGjS4fnZQjSdFtZPodNJj3HH+A8NfIYiNrlvpZC1tVawHJbDclgOy2E5LIflsByWI145OOKZoWx+tVL48FKBF4522ztD6P7SdKHP65MFXg7EhBDl4DMc1sziOaasKDSlZ1qr1ytVAv/S6LU3N2tqYpkgBy5whSnKDZ+ZKzAkbvXoEoHvsRyWw3JYDsthOSyH5bAcliNeOThgmoPecmoUBkIsaOOfwSstb3t1qtD7tSkCDzVsbnQTqWaKYBLrYZjade8MofOLMwU+M+DtCUL/NycJw98fkySsf+A7E4QUPzBANZlQ7PfmJIH7TBiQWw7LYTksh+WwHJbDclgOyxGvHPXXJQS2+rCNh4VxLDJrep/CMrjKZ+cIDEE5BjpsbvTNvMaGwXaKEkAOmN65SEhn5EE60kcPOKyfB9/lxZlCNAAO9H19skAR+TPosmemkI4ulsNyWA7LYTksh+WwHJbDcsQrR3TsWiDF0AE0PnHEAAccNHtgucDD4CAADlPgUOywudF2KTZZ5W1fIzDNxgI7rodNTfwrGMbzUKMHE9bfafcsgek6hpeVu+YIXfbMEHq8PE3gpxjGs2zRclgOy2E5LIflsByWw3JYjp87OZYqfKb+eoChAw3uWiekOkI9nozNG4TMLUrY3OjFpQy/uUKOwOZ35WyrFRi0c7QEA+mfXAJ4MzmoAov5uu6ZIfCfA/izZLDNxCTHNFgOy2E5LIflsByWw3JYDssRrxy8qpNXy6S4bAYjp7mJ9e5U8u5ZLfBQcxcqvAQ0bO4Na8aQCJY/MiDnNT9MMfJ6Hl7qk7FZ4UVE0bEOYf0cAMG2Ih4YxyuwFYow2OawPI6QsxyWw3JYDsthOSyH5bAcliNeOZpNTgjc1twFSsYdCgNOho4MbjN/GIXeCAdAFIxXwuY2m5RIwmcKJijR52/2Ke4GP9W0SsldrPAqoNzta5KE9adTyMiiSQrE4kvKwSCZQxk4rs5yWA7LYTksh+WwHJbDcliOeOXIm58QGs1VWDjINBtDWQrEq0PZUtVojsLDCJsbvV606VSlyTSFY7upAgP7/FkK94chMYPb6NA3jpAIsJiPQ/eYruMx93ylSmDhIBufqKblsByWw3JYDsthOSyH5bAc8crBUC2dgdccr8CxbhzKkLExITDxxiQfv70ucTU8kaTFKIWSpcggzgBI4HG0N7Vjuo4Js+hghbB+HtiIA6OFMQdGCRxON+/IoFvC8QocLD5s/1jBclgOy2E5LIflsByWw3JYjnjlaD42IbQepLBUjk07/DJeY8MWppxta4UUaT+ktcLmZq1KJGEJIOVg+pDaMSjletj0xYHgDEprjvVPEtZ/7+muws5zHYSNJ3sJm0/2ELaf7iosO9Zf2Hyyp3DfmS7CI2c7CpbDclgOy2E5LIflsByWw3LEK0eL0QmBBXZMvLEhZ/C744WqQ8OE6IU0ASafOOiN5YZhc28YyY0BdgwvefDpjJbgM1xP1tZ1wszDQ4Ta472ThPXzULed6i6sOt5XWH6sn7ACzD8ySLjzZE+Bn1pwZKBgOSyH5bAclsNyWA7LYTksR7xyMI1EXZig4iAAXglTfWSwsPDoQIHJJwbJNxtvnfvtNUnYUsWxbhwGl71VydiUEOpvWS+wNYujohkWPn6uQ5KbybHk6ABhMZh8aLgw9uBIgQe/6OhAYe6RQUKKxJvlsByWw3JYDsthOSyH5bAcscrBxBsbhFjMxwaYge9MEFistuNsJ+Ge012FXq9UCUxrhc2NqsBjzrl7rcCWqnQGXlMFXjvUde8MYe3xPgITbwzsRx8YJfCZoe+NFVhKOO7gSGHSweECdUmcuE2wHJbDclgOy2E5LIflsByWI1452A5EOaLX3gSiAwUCbOnv9cpUYeLBEQLL4PjHR0etRQeuRS+/4XWebLviJaC8RIdXh/LCUY48YMvQhhO9hWhgGdY/7dAwIR05+COkHAxKufMjD4wWqg8PFiyH5bAclsNyWA7LYTksh+WIV462fRMCg1sWzzFQ5NhlXk7JP5Xh0x0negn93pwkhM1t/1x1Eo5mLgMdX5gtcIUdX5glcLREyRMLBCbe2NAVbfcK6+eh8ocx5LvjBB4qd3XCwRECyxanHhomTD88VLAclsNyWA7LYTksh+WwHJYjXjnaDEgIHCHHAQdMdDGYLNyxVODxcEQal9j3jUlC3cC1fdOSVDwzV0ilQrXAlqqocAEefNHORQKD284vzhSiwWdY/8C3JwhUYcBbE4VB745X3pkgsHBw2PtjBIbNDHcth+WwHJbDclgOy2E5LIfliFcOtjCxzanBWqXeRqXZA8sFpr4qd80VuEEMsQZ/d5wQNjcaqjEs5EYzEcixbhwAwSuFOD6PhYMcQh0NI8P62VY058hggW1g/PGwhWnlsb4CRzmsOd7nllgOy2E5LIflsByWw3JYDssRrxyFIxMCL8tkKJt5u8KhDGz1Id1fmi7w2ktebBM2t8ueGUn4KTZHdd49S+DYO16JyqQjrxflkO7+b00UoqP0wvrZejQeUHqGoBz0NnT/WIEicgT2t071ECyH5bAclsNyWA7LYTksh+WIV46ibmsFXj+TN19J1ea0WCh+fKHQdc8MgSWAPV+uEhp/Z6UQNjf/3lVJCnfUCM0fWiZEnw/wcqDoELoAP0VKn5wvsM0pOmw6rH/TyZ4CL8jZeqq7wMt4eKkPP8XhFw+dUR4401mwHJbDclgOy2E5LIflsByWI145SpvNEdjUxOCWIR9HyLF0r9tL0wUGt2wi4ujqsLn1NiWScNAbh1nXuzOhbAJ4hm/m385RDl32zBSiTUdh/QuODhQ4Yo+pOH5q9uEhAgdbMPHGwJXaWQ7LYTksh+WwHJbDclgOyxGvHK0HJ4Ti9iuFxrMSQubmDQKbf4qfUHq9OlUY8PZEITqqIMACxBTjrXlR6FIlnWcazVF44SgvUmVyju1S0RajsP67TnUXOOz74bOdhPvPdBGe/qCdsPd8mfDKhVLhzYvFwnMfVAiWw3JYDsthOSyH5bAclsNyxCtH4YiEUFxeIxRMTAhMPnG8NUsAWTzX943JAkcnNKhNCHVyRC4H4hHmLlR4qI3mKU2qlPxqhUpx2ASHuEXDyLD+1cf7CttOdRduP3GbUHu8t8ArSNnUxMQb02wPn+0oWA7LYTksh+WwHJbDclgOyxGvHCn+1FFKxkaFabbo+LYAm3bWHe8tcLw1CwdvViaYuWV9Eo7b5rWgmQklp0bhQIrm45SmVUqn3bOEfRdKhe9dy08S1n/l46a35PDlVsK5D5sLFz4qEN6/3EbgM59ezRf++Xq2YDksh+WwHJbDclgOy2E5LEe8cvDgOR6OzT8MQXkBzL2nuwgPnuks3Hmyp8B2IB5z2NxooV46ZYIZmxIC/1IOy2MqjsHtsP1jhN3ny4WPP26SJKz/L641EqLPBA5ebi28d6mNcOrDFsK7l9oKx6+0FA5dbi3wPZbDclgOy2E5LIflsByWw3LEK0fegoSQtVopeGC5MOnQcOHZDyqFSx81E/790wYCt2Plj6Yz3wBHOYTNjcra5DsrhYZ3rxWoOMc0cFA1G5aoXc2x/sI7l9oKW071SBLWz9QX24qYeOPghg0nbhNqj/cR2NTEn+Xdp7sJlsNyWA7LYTksh+WwHJbDcsQrR87ShMDEUqtHlwjD9o8Vdp7tILx1sUj4r+81uCUXP2omREetRQeuRVuGONyBl3dWPjtHiA7IDnTfN03gADuOveOo6L/9JFd442JxkrD+fRfKhD3nlSfOtRf4I9yVBk+fayfwPfwuy2E5LIflsByWw3JYDsthOeKVI+uudQIHCmRtXSd8+3Q34erHTQSWpj11rp1w4HJr4fiVQoGDmMPmRi8B5YF1fH62wJCYY6k7PF8NZgscr8AgkAmzbae6JQnrZzDJsdSLjw4QGDYzTF1ydIBAfTmKjo1YlsNyWA7LYTksh+WwHJbDcsQrR+tHlwj1t6wXOAb65JVCIZ0wlYVxfA/TURysFjb3hfMVSViAyDEEHAzNbV10dKDAZwjL8p48115Ye7xPkrB+DrNefqyfEP1UgCMY+JdyuMOGE70F7iqvArIclsNyWA7LYTksh+WwHJYjXjlYGEcVeKHmRx83EdKR4+8/aSj89bU84cyHLQSmkcLmnv6wRRK26Lx6oUSIyhTgGOgXz5cLL18oFTgqOppUC7xzqUiIprjC+tNJhlEypsf4DwR8hnvI70ox3tpyWA7LYTksh+WwHJbDcliOWOVoPDMhZK1S2NTEFzEVx/QPU01MqnE7SNjc6KU1vAhzC2BYyHagb57sJXDNd5zoJSw9OkBgwBlNnoX1M3BdARju8qJQht9MqjGBV31ksMA3Ww7LYTksh+WwHJbDclgOyxGvHPXuTAj1a5V6G5XJh4YL+y+1EVgC+PbFIuG1CyUCwzCOeA6bG/0uNlAxvEwnKOUzvGLz9YslwvmPCgQ+88wH7ZKE9e85Xw60qenlVEsS+F3cZ+4GB8+xtNFyWA7LYTksh+WwHJbDcliOeOVgw1LuooTQ9P4VApM9V682EdK5bOZD8BFgui5s7r9+mpXkX65nC9H/G/in6znCPwJeSMP3/BtIpyAySlj/X17LE5iG/P61RgKf4biHv/ukocBnyN98kidYDsthOSyH5bAclsNyWA7LEa8cvJCG8KLQyx83E1iE98jZjsJzP6pFuwEGkyz442WZYXM/udo4CdVMR1YO1+ZBcrREipfjmfcutRWiRY1h/UevtBQYEvMZjqg4dqWlwB3jRTv8pweWNloOy2E5LIflsByWw3JYDssRrxxMs2XcoRTuqBEYhlEF6sKkEZuIXrpQJrDN6ceJq88SVOk0GvHb2erz1I96hG6AjU/pNEfxzc9/UJEkrJ8/FX6KaUg2a/GaUhZx8s3cMb7ZclgOy2E5LIflsByWw3JYjnjlyNm2VsjcvEEoeHCZwIQQ02M/uJ4j/MenDW5JOmmtsLnpDH346eEKmeTjp/7zU+UH17OThPWn85fyPenws/rbLYflsByWw3JYDsthOSyH5YhXDoap+feuErK31gonrhQK3EQW2P2sFv1/Kcf/Br8o67cclsNyWA7LYTksh+WwHJYjXjnaPLZYaHTPaqHkyQXC9tNdhXcutRWYQjt0uZUQLZ4LXL/aWPira3lC2Nxo0w4DaTb2/ANgYw9bhn5ye1Lg06v5QrSEkYT1f/9avnDtamOBu8EixZ/8XYHrV/MFFk2ySNFyWA7LYTksh+WwHJbDcliOeOUof2aukLExIXTbO13o/OJMof9bE4Xu+6YJfV+fLIw/OFLgIGYOaw6bO+vwkCQcMB39v4F1J3oLHEJdc6y/wOHRfDPH5004OEKoOjQsyc2uDh13cKQQ/VRgKhj+/phbMuLAaKHfm5OEbi9NFyyH5bAclsNyWA7LYTksh+WIV44e+6YJWXetEygHg1sumpfNUKAh740Tph0aKvR6daoQNjc6krvT7llC5a65Qtudi4QxB0YJg94dL3R4frbQ4K51Qva2WoFXHEUTmWH9PV+pEnq/NkXgD4zPZG7ZIPAfI3j5a983Jgt9Xp8iWA7LYTksh+WwHJbjl+E/y2E5foHl+B8RVAkdFRzAugAAAABJRU5ErkJggg==" alt="정답 예시" style="height:180px;width:auto;border-radius:4px;image-rendering:pixelated"><span class="small"><b>(d) 정답</b> · M을 맞게 발음 · 점수 <span class="num">0.001</span></span></div>
+      </div>
+      <figcaption>흰 상자가 판단한 소리. 점수는 '틀렸을 확률'.</figcaption>
+    </figure>
+    <ul class="plain">
+      <li><b>(a)</b> 상자 안이 모든 주파수에서 어둡다. 마찰음 DH가 아니라 막았다 터뜨리는 D에 가깝다. 모델이 제대로 들었다.</li>
+      <li><b>(b)</b> 전문가는 이 F를 "일그러짐"으로 표시했지만, 그림에는 여전히 F다운 넓은 잡음이 보인다. 억양 수준의 미묘한 차이는 못 잡는다.</li>
+      <li><b>(c)</b> 맞게 발음한 DH인데 0.96을 줬다. "이 사람들은 DH를 보통 틀린다"는 선입견이 소리 증거를 이긴 경우다. 2장에서 본 약점 그대로다.</li>
+      <li><b>(d)</b> M 같은 비음은 거의 안 틀리니 자신 있게 맞음.</li>
+    </ul>
+    <div class="note">
+      <h3>정리하면 약점은 둘</h3>
+      <p>① 자주 틀리는 소리에 대한 강한 선입견, ② 깔끔한 바꿔치기가 아닌 미묘한 억양 차이. 둘 다 2장의 측정 결과와 맞아떨어진다.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="chapter">4장</div>
+    <h2>처음 보는 데이터: 순위는 지켰지만 점수는 왜 무너졌나</h2>
+    <p>루브릭에서 가장 큰 항목(60점 중 10점)이다. 두 가지를 했다.</p>
+    <h3>① 사람이 찍은 경계 대신 자동 정렬 경계</h3>
+    <p>실제 서비스에선 소리 경계를 사람이 찍어 주지 않는다. 같은 테스트 소리를 MFA 자동 정렬 경계로 잘라 다시 평가했다(소리 순서가 일치한 810문장). 최종 모델 F1은 <b class="num">0.473 → 0.464</b>, 베이스라인은 0.427 → 0.424. <b>거의 안 떨어진다.</b> 학습 때 ±0.02초 밀기 증강을 넣은 이유이기도 하다.</p>
+    <h3>② 완전히 다른 코퍼스: speechocean762</h3>
+    <p>학습, 조정, 기준선 선택에 한 번도 쓰지 않은 데이터다. 다른 연구팀이 모은 중국어 모국어 화자 녹음이고 절반이 아이다. 2,301문장, 43,240개 소리. 다섯 전문가 중 다수가 0점(틀림)을 준 소리를 "틀림"으로 정했다. 이 정의와 성공 기준은 모델을 돌리기 전에 커밋했다. 기준선은 L2-ARCTIC에서 정한 값을 그대로 썼다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>speechocean762 (틀린 비율 2.9%)</th><th>정밀도</th><th>재현율</th><th>F1</th><th>AUC</th></tr></thead>
+      <tbody>
+        <tr><td>전부 "틀림"으로 찍기</td><td class="num">0.029</td><td class="num">1.000</td><td class="num">0.057</td><td class="num">–</td></tr>
+        <tr><td>베이스라인</td><td class="num">0.037</td><td class="num">0.660</td><td class="num">0.070</td><td class="num">0.597</td></tr>
+        <tr class="hl"><td>최종 CNN (5회)</td><td class="num">0.051</td><td class="num">0.634</td><td class="num">0.095 ± 0.007</td><td class="num">0.686</td></tr>
+      </tbody>
+    </table></div>
+    <p>CNN이 두 기준을 모두 이겨서 미리 정한 성공 기준은 통과했다. 성인만, 아이만, 느슨한 라벨로 봐도 순위는 같다. 하지만 F1 0.095는 낮다. 왜 이렇게 됐는지 직접 계산해 보자.</p>
+
+    <div class="lab">
+      <div class="tag">직접 해보기 · 틀린 발음이 드물면 정밀도는 어떻게 되나</div>
+      <p class="small">모델의 성질은 두 숫자로 요약된다. <b>재현율</b>(틀린 소리 중 잡는 비율)과 <b>헛경보율</b>(맞는 소리 중 잘못 "틀림"이라 하는 비율). 여기에 <b>기본 비율</b>(틀린 소리가 얼마나 흔한가)을 넣으면 정밀도와 F1이 정해진다.</p>
+      <div class="preset">
+        <button type="button" data-p="l2">L2-ARCTIC 그대로</button>
+        <button type="button" data-p="base">모델은 그대로, 기본 비율만 2.9%</button>
+        <button type="button" data-p="so">speechocean 실제</button>
+      </div>
+      <label>기본 비율 (틀린 소리의 비율): <b class="num" id="brV"></b><input type="range" id="br" min="0.5" max="20" step="0.1"></label>
+      <label>헛경보율: <b class="num" id="fpV"></b><input type="range" id="fp" min="5" max="45" step="0.1"></label>
+      <label>재현율: <b class="num" id="rcV"></b><input type="range" id="rc" min="30" max="90" step="0.1"></label>
+      <div class="out">
+        <div><span class="v" id="oP"></span><span class="l">정밀도 (경보 중 진짜)</span></div>
+        <div><span class="v" id="oF"></span><span class="l">F1</span></div>
+        <div><span class="v" id="oN"></span><span class="l">경보 100번 중 헛경보</span></div>
+      </div>
+      <div class="formula" id="oFormula"></div>
+    </div>
+
+    <div class="note">
+      <h3>F1 하락을 두 조각으로 나누면</h3>
+      <p>L2-ARCTIC에서 최종 모델의 재현율은 0.592, 헛경보율은 14.6%다. <b>모델은 그대로 두고 기본 비율만 13.9% → 2.9%로 바꾸면</b> 정밀도는 0.40 → 0.11, F1은 0.47 → 0.18로 떨어진다. 이게 첫 번째 조각이고, 모델 탓이 아니다. 실제로는 정밀도 0.05, F1 0.095까지 내려갔다. 헛경보율이 14.6% → 35.2%로 늘어난 탓이다. 이게 두 번째 조각, 새 모국어·아이 목소리·다른 마이크에서 오는 <b>진짜 분포 차이</b>다. 기준선과 무관한 AUC가 0.81 → 0.69로 떨어진 것도 같은 이야기다.</p>
+    </div>
+    <p class="small">헛경보율은 보고된 정밀도·재현율·기본 비율로 역산한 값이다: 헛경보율 = 재현율 × 기본 비율 × (1/정밀도 − 1) / (1 − 기본 비율). 실제 서비스라면 대상 집단에 맞게 기준선을 다시 정해야 한다는 결론이 나온다.</p>
+  </section>
+
+  <section class="qa">
+    <div class="chapter">연습</div>
+    <h2>발표나 질문에서 나올 만한 것</h2>
+    <details><summary>왜 정확도가 아니라 F1을 쓰나?</summary><div><p>틀린 발음이 14%뿐이라 "전부 맞음"만 해도 정확도 86%다. 틀린 발음을 찾는 능력을 보려면 그 클래스 기준의 정밀도·재현율·F1을 봐야 한다. 기준선과 무관한 구분 능력은 AUC로 따로 확인했다.</p></div></details>
+    <details><summary>개선 폭(+0.012)이 우연일 수도 있지 않나?</summary><div><p>그럴 가능성을 숨기지 않았다. 한 단계당 개선은 시드 간 표준편차와 비슷하다. 근거는 짝지은 비교에서 5번 중 4번 나아졌다는 것, 그리고 베이스라인 대비로는 5번 모두 이겼다는 것이다. 표준편차는 학습 무작위성만 반영하고, 테스트 화자 선택(L1당 1명)의 불확실성은 포함하지 않는다.</p></div></details>
+    <details><summary>왜 큰 모델(wav2vec 2.0)을 안 썼나?</summary><div><p>발표된 시스템은 수천 시간으로 사전학습한 수억 개 파라미터 모델을 쓴다. 이 프로젝트는 "26만 개 파라미터의 작은 CNN이 한 코퍼스만으로 어디까지 가나"를 묻는다. 그래서 절대 점수를 그 시스템들과 직접 비교하지 않았다.</p></div></details>
+    <details><summary>새 데이터에서 F1 0.095면 실패 아닌가?</summary><div><p>미리 정한 기준(베이스라인과 '무조건 틀림'을 둘 다 이김)은 통과했다. 낮은 절대값은 대부분 기본 비율 차이(2.9% vs 13.9%)로 설명되고, 나머지는 AUC 하락으로 측정되는 실제 분포 차이다. "그대로 쓰긴 어렵고, 대상 집단마다 기준선을 다시 정해야 한다"가 정직한 결론이다.</p></div></details>
+    <details><summary>진행 보고서의 결론("DH/TH를 못 듣는다")과 왜 다른가?</summary><div><p>그때는 F1만 봤다. 자주 틀리는 소리에선 소리를 들어도 최적 기준선이 결국 "전부 틀림"이 되어 F1이 똑같이 나온다. AUC로 보니 DH는 원래 조금 듣고 있었고, TH는 전용 모델에서만 들었다. 틀렸던 결론을 보고서에서 인정했다.</p></div></details>
+    <details><summary>윤리적으로 문제될 점은?</summary><div><p>라벨이 북미 영어 발음 하나를 "정답"으로 삼는다. 잘 알아들을 수 있는 억양까지 고치라고 압박할 수 있고, 채용이나 입학 심사에 쓰면 의사소통 능력이 아니라 출신으로 평가하게 된다. 또 한국인 테스트 화자가 1명뿐이고, 새 모국어와 아이에게 더 약하다. 데이터는 비상업 연구용(CC BY-NC 4.0)이고, 사용자 음성은 개인정보라 동의가 필요하다.</p></div></details>
+  </section>
+
+  <section>
+    <div class="chapter">정리</div>
+    <h2>약한 고리와 다음에 할 것</h2>
+    <h3>스스로 알고 있어야 할 약한 고리</h3>
+    <ul class="plain">
+      <li>한국인 테스트 화자는 1명. "한국인 F1 0.499"는 한 사람 점수다.</li>
+      <li>단계별 개선이 시드 흔들림과 비슷한 크기다.</li>
+      <li>정밀도 0.40: 경보 다섯 번 중 세 번은 헛경보다. 튜터로 바로 쓰기엔 부족하다.</li>
+      <li>새 데이터의 199문장은 자동 정렬 결과가 기대 소리 순서와 달라 제외했고, 원인은 아직 안 봤다.</li>
+      <li>DH/TH 구간은 화자 간 상관을 무시해 실제보다 좁을 수 있다.</li>
+    </ul>
+    <h3>다음에 해볼 것</h3>
+    <ul class="plain">
+      <li>음소별 출력층이나 음소별 기준선 (TH 전용 모델 결과가 근거)</li>
+      <li>대상 집단에 맞춘 기준선 보정</li>
+      <li>본인 녹음으로 만든 한국인 테스트 세트 (정상/일부러 틀린 발음 짝)</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>모든 숫자의 출처: <code>results/augment_dhth.json</code>, <code>results/new_data.json</code>, <code>results/final_numbers.json</code>, <code>final/qualitative.json</code>. 판정 기준: <code>results/augment_dhth_protocol.md</code>, <code>results/new_data_protocol.md</code> (결과 전에 커밋).</span>
+    <span>계산기의 헛경보율은 보고된 정밀도·재현율·기본 비율에서 역산한 값이다.</span>
+  </footer>
+</div>
+
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function chartF1() {
+  const el = document.getElementById("chartF1");
+  const rows = [
+    ["전부 '틀림'", 0.244, 0, "--ink-3"],
+    ["베이스라인", 0.431, 0, "--lonza"],
+    ["CNN 처음부터", 0.450, 0.013, "--sbl"],
+    ["+ 사전학습", 0.462, 0.010, "--sbl"],
+    ["+ 증강 (최종)", 0.474, 0.016, "--accent"],
+  ];
+  const W = Math.max(320, el.clientWidth), rowH = 34, left = W < 480 ? 104 : 124, right = 56, top = 8;
+  const H = top + rows.length * rowH + 26, x = v => left + v / 0.55 * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="모델별 테스트 F1 막대그래프">`;
+  [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach(t => {
+    s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - 22}" stroke="${css("--grid")}"/>`;
+    s += `<text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t.toFixed(1)}</text>`;
+  });
+  rows.forEach(([name, v, sd, c], i) => {
+    const y = top + i * rowH + 7, h = rowH - 14;
+    s += `<text class="lbl" x="${left - 10}" y="${y + h / 2 + 4}" text-anchor="end">${name}</text>`;
+    s += `<rect x="${x(0)}" y="${y}" width="${x(v) - x(0)}" height="${h}" rx="3" fill="${css(c)}"/>`;
+    if (sd) s += `<line x1="${x(v - sd)}" x2="${x(v + sd)}" y1="${y + h / 2}" y2="${y + h / 2}" stroke="${css("--ink")}" stroke-width="1.5"/>`;
+    s += `<text x="${x(v + sd) + 6}" y="${y + h / 2 + 4}">${v.toFixed(3)}</text>`;
+  });
+  el.innerHTML = s + "</svg>";
+}
+
+function chartAUC() {
+  const el = document.getElementById("chartAUC");
+  const rows = [
+    ["DH · 사전학습", 0.607, 0.571, 0.641], ["DH · + 증강", 0.611, 0.576, 0.645], ["DH · 전용 모델", 0.619, 0.583, 0.654],
+    ["TH · 사전학습", 0.534, 0.455, 0.614], ["TH · + 증강", 0.608, 0.529, 0.682], ["TH · 전용 모델", 0.751, 0.686, 0.810],
+  ];
+  const W = Math.max(320, el.clientWidth), rowH = 30, left = W < 480 ? 104 : 124, right = 48, top = 8;
+  const H = top + rows.length * rowH + 26, lo = 0.4, hi = 0.85, x = v => left + (v - lo) / (hi - lo) * (W - left - right);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="음소별 AUC와 95% 구간">`;
+  [0.4, 0.5, 0.6, 0.7, 0.8].forEach(t => {
+    s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - 22}" stroke="${t === 0.5 ? css("--ink-3") : css("--grid")}" ${t === 0.5 ? 'stroke-dasharray="4 3"' : ""}/>`;
+    s += `<text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t.toFixed(1)}</text>`;
+  });
+  rows.forEach(([name, v, a, b], i) => {
+    const y = top + i * rowH + rowH / 2, ok = a > 0.5;
+    const c = ok ? css("--sbl") : css("--down");
+    s += `<text class="lbl" x="${left - 10}" y="${y + 4}" text-anchor="end">${name}</text>`;
+    s += `<line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/>`;
+    s += `<circle cx="${x(v)}" cy="${y}" r="4.5" fill="${c}"/>`;
+    s += `<text x="${x(b) + 6}" y="${y + 4}">${v.toFixed(3)}</text>`;
+  });
+  el.innerHTML = s + "</svg>";
+}
+
+function renderCharts() { chartF1(); chartAUC(); }
+
+const presets = { l2: [13.9, 14.6, 59.2], base: [2.9, 14.6, 59.2], so: [2.9, 35.2, 63.4] };
+const br = document.getElementById("br"), fp = document.getElementById("fp"), rc = document.getElementById("rc");
+function upd() {
+  const b = br.value / 100, f = fp.value / 100, r = rc.value / 100;
+  const tp = r * b, fa = f * (1 - b), p = tp / (tp + fa), f1 = 2 * p * r / (p + r);
+  document.getElementById("brV").textContent = (+br.value).toFixed(1) + "%";
+  document.getElementById("fpV").textContent = (+fp.value).toFixed(1) + "%";
+  document.getElementById("rcV").textContent = (+rc.value).toFixed(1) + "%";
+  document.getElementById("oP").textContent = p.toFixed(3);
+  document.getElementById("oF").textContent = f1.toFixed(3);
+  document.getElementById("oN").textContent = Math.round((1 - p) * 100) + "번";
+  document.getElementById("oFormula").textContent =
+    `정밀도 = ${r.toFixed(3)}×${b.toFixed(3)} / (${r.toFixed(3)}×${b.toFixed(3)} + ${f.toFixed(3)}×${(1 - b).toFixed(3)}) = ${p.toFixed(3)}`;
+  document.querySelectorAll("[data-p]").forEach(btn => {
+    const [pb, pf, pr] = presets[btn.dataset.p];
+    btn.setAttribute("aria-pressed", String(+br.value === pb && +fp.value === pf && +rc.value === pr));
+  });
+}
+[br, fp, rc].forEach(i => i.addEventListener("input", upd));
+document.querySelectorAll("[data-p]").forEach(btn => btn.addEventListener("click", () => {
+  [br.value, fp.value, rc.value] = presets[btn.dataset.p]; upd();
+}));
+[br.value, fp.value, rc.value] = presets.l2;
+upd(); renderCharts();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderCharts);
+</script>
+
+</body>
+</html>

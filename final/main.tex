@@ -142,7 +142,8 @@ no errors. AUC is added as a threshold-free check.
     Baseline (MFCC + LR) & 0.335 & 0.604 & 0.431 & 0.776 & 0.461 \\
     CNN from scratch & $0.383 \pm .031$ & $0.550 \pm .042$ & $0.450 \pm .013$ & $0.790$ & $0.480 \pm .019$ \\
     + pre-trained encoder & $0.390 \pm .027$ & $0.572 \pm .038$ & $0.462 \pm .010$ & $0.800$ & $0.486 \pm .009$ \\
-    + augmentation (final) & $0.396 \pm .025$ & $0.592 \pm .010$ & $\mathbf{0.474 \pm .016}$ & $\mathbf{0.812}$ & $\mathbf{0.499 \pm .015}$ \\
+    + augmentation (final) & $0.396 \pm .025$ & $0.592 \pm .010$ & $0.474 \pm .016$ & $\mathbf{0.812}$ & $0.499 \pm .015$ \\
+    \quad + per-phone thresholds & $0.418 \pm .017$ & $0.568 \pm .019$ & $\mathbf{0.481 \pm .011}$ & $\mathbf{0.812}$ & $\mathbf{0.502 \pm .011}$ \\
     \bottomrule
   \end{tabular}
   \vspace{-0.05in}
@@ -150,7 +151,10 @@ no errors. AUC is added as a threshold-free check.
 
 Each step adds about one standard deviation of F1 (Table~\ref{tab:results}): pre-training $+0.012$ and augmentation
 another $+0.012$, each better than its predecessor on four of five paired seeds. Against the baseline, the final model raises
-precision by 0.06 at almost the same recall.
+precision by 0.06 at almost the same recall. Giving each phone with at least 20 errors and 20 correct validation
+instances its own threshold (chosen on validation F1) raises precision to 0.418 and F1 on all five seeds, but by only
+0.007, against 0.021 on the validation speakers: most of the tuned gain does not transfer. The model is unchanged,
+so AUC is too.
 
 \textbf{Can the CNN hear \texttt{DH} and \texttt{TH}?} At their high error rates these phones are flagged almost
 always, so F1 cannot show whether the audio is used. Within one expected phone the phone embedding is constant, so
@@ -232,22 +236,25 @@ the protocol beforehand. All thresholds stay at their L2-ARCTIC values.
 \end{table}
 
 The CNN beats both references, the success criterion set in advance, and the ranking holds for adults, children and a
-looser label (accuracy $<$ 1.0). The absolute F1 is low, however, as discussed next.
+looser label (accuracy $<$ 1.0). As a secondary analysis (separate protocol), I re-chose the threshold on half of
+the speakers and scored the other half (20 speaker splits): there, F1 rises from 0.098 to 0.116 (all five seeds), while
+the best possible threshold for those speakers gives 0.127. Re-tuning on only 5 or 10 speakers did not help (0.094, 0.087).
 
 \vspace{-0.05in}
 \section*{Discussion}
 \textbf{Is the model good?} On L2-ARCTIC it is a modest but consistent improvement: every seed of the final model beats
 the baseline, and each design step helps on most seeds. It is not good enough to be a tutor on its own: at precision
-0.40, three of five flags are false alarms. \textbf{Why does F1 collapse on new data?} Mostly the base rate.
-speechocean762 has 2.9\% errors against 13.9\%, and precision at a fixed threshold scales with the base rate: the
-CNN's precision falls from 0.40 to 0.05 while recall barely moves (0.59 to 0.63). The threshold-free AUC drops less
-(0.81 to 0.69), which measures the real domain shift: a new L1, children's voices, other sentences and microphones.
-A deployed system would need its threshold set for the target population. \textbf{What was surprising.} In the
+0.40, three of five flags are false alarms. \textbf{Why does F1 collapse on new data?} speechocean762 has
+2.9\% errors against 13.9\%, and at a fixed threshold precision falls with the base rate: from 0.40 to 0.05 while
+recall barely moves (0.59 to 0.63). The wrong threshold is only a small part of it: even the best threshold reaches
+F1 0.127. The rest is weaker discrimination (AUC 0.81 to 0.69, from a new L1, children's voices, other sentences and
+microphones) acting on a 2.9\% base rate, where an AUC of 0.69 cannot give high precision. \textbf{What was surprising.} In the
 progress report I concluded that the CNN ``does not hear'' \texttt{DH} and \texttt{TH}, based on F1. AUC shows that
 was wrong for \texttt{DH}: the model always used some acoustic evidence, but with 57.5\% of \texttt{DH}s wrong the
 optimal threshold flags them all anyway. \texttt{TH} is different: the general model's AUC is not distinguishable from
 chance, yet a specialist trained on the same data reaches 0.75, so the information is in the audio but is drowned
-out when 40 phones share one model. Per-phone heads or thresholds are a natural next step. \textbf{Difficulty.} The
+out when 40 phones share one model. Per-phone thresholds changed little here (the \texttt{DH} threshold
+went down for two seeds and up for three), so per-phone heads are the next step. \textbf{Difficulty.} The
 task is harder than its size suggests: errors are rare and often subtle accent shifts rather than clean substitutions
 (Figure~\ref{fig:qual}b), borderline labels are subjective, phones last about 90\,ms, and test speakers are
 unseen. Published systems use self-supervised models hundreds of times larger; the gains here come from a

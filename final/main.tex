@@ -240,12 +240,25 @@ The CNN beats both references, the success criterion set in advance, and the ran
 looser label (accuracy $<$ 1.0). As a secondary analysis (separate protocol), I re-chose the threshold on half of
 the speakers and scored the other half (20 speaker splits): there, F1 rises from 0.098 to 0.116 (all five seeds), while
 the best possible threshold for those speakers gives 0.127. Re-tuning on only 5 or 10 speakers did not help (0.094, 0.087).
+\textbf{Own Korean recordings.} speechocean762 is far from the target users, so, as suggested in the proposal
+feedback, I recorded 24 ARCTIC sentences twice on a laptop microphone: once as correctly as I could, and once with
+three planned Korean-typical substitutions each (\texttt{DH}$\rightarrow$\texttt{D}, \texttt{TH}$\rightarrow$\texttt{S},
+\texttt{Z}$\rightarrow$\texttt{S}, \texttt{V}$\rightarrow$\texttt{B}, \texttt{F}$\rightarrow$\texttt{P},
+\texttt{R}$\rightarrow$\texttt{L}). Prompts, labels and criterion were committed before recording; 46 of 48 readings
+aligned (1,282 phones, 69 errors). The final CNN reaches F1 $0.241 \pm 0.030$ (AUC 0.786) against the baseline's 0.251
+(AUC 0.791), so the criterion is \emph{not} met. It catches nearly every planned \texttt{DH}, \texttt{TH} and
+\texttt{Z} error but only 2\% of \texttt{F}$\rightarrow$\texttt{P}, and flags 30\% of the phones in the correct
+readings, including 26 of 26 \texttt{DH} and 26 of 28 \texttt{Z} (some may be real accent errors of mine,
+labelled correct; one speaker only). Paired by position, the planned error still
+scores higher than my correct reading of the same phone in 44 of 69 cases (sign test $p = 0.03$).
 
 \vspace{-0.05in}
 \section*{Discussion}
 \textbf{Is the model good?} On L2-ARCTIC it is a modest but consistent improvement: every seed of the final model beats
 the baseline, and each design step helps on most seeds. It is not good enough to be a tutor on its own: at precision
-0.40, three of five flags are false alarms. \textbf{Why does F1 collapse on new data?} speechocean762 has
+0.40, three of five flags are false alarms. On my own recordings it does not beat the MFCC baseline: the prior
+learned from L2-ARCTIC (\texttt{DH}, \texttt{Z}, \texttt{TH} are usually wrong) makes it flag those phones whether
+or not they are wrong, the failure a learner would notice first. \textbf{Why does F1 collapse on new data?} speechocean762 has
 2.9\% errors against 13.9\%, and at a fixed threshold precision falls with the base rate: from 0.40 to 0.05 while
 recall barely moves (0.59 to 0.63). The wrong threshold is only a small part of it: even the best threshold reaches
 F1 0.127. The rest is weaker discrimination (AUC 0.81 to 0.69, from a new L1, children's voices, other sentences and

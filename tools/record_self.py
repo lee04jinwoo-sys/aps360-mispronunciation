@@ -1,11 +1,15 @@
 """Record the self-recorded test set (results/self_record_protocol.md).
 
-Run in a terminal (macOS, ffmpeg needed):  python3 tools/record_self.py
+Run in a terminal:
+  uv run --no-project --with sounddevice --with soundfile --with numpy python tools/record_self.py
+(ffmpeg's avfoundation input dropped about 12% of the samples on this Mac, heard as crackle,
+so audio is captured with PortAudio via sounddevice at the device's native 48 kHz.)
 Block 1 = read correctly, block 2 = read with the marked substitutions.
 Enter starts, Enter stops; then Enter keeps, r redoes, p plays back.
 Already-recorded files are skipped, so the script can be stopped and resumed.
 """
 import json
+import queue
 import subprocess
 import sys
 from pathlib import Path
@@ -22,11 +26,27 @@ def show(p: dict, block: str) -> str:
 
 
 def record(path: Path) -> None:
+    import numpy as np
+    import sounddevice as sd
+    import soundfile as sf
+
+    dev = next(i for i, d in enumerate(sd.query_devices()) if d["name"] == MIC and d["max_input_channels"] > 0)
+    q, problems = queue.Queue(), []
+
+    def cb(indata, frames, t, status):
+        if status:
+            problems.append(str(status))
+        q.put(indata.copy())
+
     input("   Enter = 녹음 시작 ")
-    proc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "avfoundation",
-                             "-i", f":{MIC}", "-ac", "1", "-ar", "16000", str(path)], stdin=subprocess.PIPE)
-    input("   ● 녹음 중... 다 읽으면 Enter ")
-    proc.communicate(b"q")
+    with sd.InputStream(samplerate=48000, channels=1, device=dev, dtype="float32", callback=cb):
+        input("   ● 녹음 중... 다 읽으면 Enter ")
+    chunks = []
+    while not q.empty():
+        chunks.append(q.get())
+    sf.write(path, np.concatenate(chunks)[:, 0], 48000, subtype="PCM_16")
+    if problems:
+        print("   ! 오디오 경고:", problems[:3], "→ r 로 다시 녹음 권장")
 
 
 def main() -> None:

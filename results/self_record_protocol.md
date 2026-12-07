@@ -19,8 +19,11 @@ adult) but has one speaker and planned rather than natural errors.
 
 ## Recording
 
-- Reader: the author (Korean L1 adult), MacBook microphone, quiet room, 16 kHz mono,
-  `tools/record_self.py`.
+- Reader: the author (Korean L1 adult), MacBook microphone, quiet room, mono,
+  `tools/record_self.py`. Changed before any usable recording (2026-12-07): audio is
+  captured at 48 kHz with PortAudio and resampled to 16 kHz by the feature pipeline,
+  because ffmpeg's avfoundation input dropped about 12% of samples (audible crackle);
+  the one test recording made that way was deleted.
 - Block 1: all 24 sentences read as correctly as possible. Block 2: the same
   sentences with the three planned substitutions each.
 - A reading may be redone only for a slip noticed while recording (wrong word,

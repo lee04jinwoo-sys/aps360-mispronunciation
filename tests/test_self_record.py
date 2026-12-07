@@ -53,3 +53,11 @@ def test_r_is_planned_only_before_a_vowel():
     assert sr.choose_errors([("here", ["HH", "IY1", "R"]), ("stared", ["S", "T", "EH1", "R", "D"])]) == []
     errs = sr.choose_errors([("grew", ["G", "R", "UW1"])])
     assert errs == [{"word": 0, "phone": 1, "canonical": "R", "substitute": "L"}]
+
+
+def test_utt_id_and_alignment_input_force_canonical_pronunciation():
+    assert sr.utt_id("arctic_a0020", "correct") == "sra0020c"
+    assert sr.utt_id("arctic_a0020", "error") == "sra0020e"
+    text, lex = sr.alignment_input("sra0020e", WORDS[:2])
+    assert text == "sra0020ew0 sra0020ew1"
+    assert lex == {"sra0020ew0": ["F", "AO1", "R"], "sra0020ew1": ["DH", "AH0"]}

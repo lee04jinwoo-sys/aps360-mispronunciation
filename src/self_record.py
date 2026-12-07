@@ -82,3 +82,13 @@ def choose_errors(words, max_errors: int = 3) -> list[dict]:
 def labels(words, errors: list[dict], reading: str) -> list[int]:
     marked = {(e["word"], e["phone"]) for e in errors} if reading == "error" else set()
     return [int((wi, pi) in marked) for wi, (_, ps) in enumerate(words) for pi in range(len(ps))]
+
+
+def utt_id(prompt_id: str, reading: str) -> str:
+    return f"sr{prompt_id.split('_')[-1]}{reading[0]}"
+
+
+def alignment_input(utt: str, words) -> tuple[str, dict[str, list[str]]]:
+    """Utterance-unique tokens whose only pronunciation is the canonical one (as for speechocean762)."""
+    tokens = [f"{utt}w{i}" for i in range(len(words))]
+    return " ".join(tokens), {t: list(ps) for t, (_, ps) in zip(tokens, words)}

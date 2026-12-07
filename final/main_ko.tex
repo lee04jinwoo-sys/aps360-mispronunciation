@@ -1,0 +1,266 @@
+% Korean translation of main.tex, for reference only (the submitted report is main.tex).
+% Compile: xelatex main_ko && bibtex main_ko && xelatex main_ko && xelatex main_ko
+\documentclass[final]{article}
+
+\usepackage{APS360}
+\usepackage{kotex}
+\setmainhangulfont{AppleMyungjo}[BoldFont={Apple SD Gothic Neo Bold}]
+\setsanshangulfont{Apple SD Gothic Neo}
+\setmonohangulfont{Apple SD Gothic Neo}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+\makeatletter
+\renewcommand{\@noticestring}{}
+\makeatother
+
+\IfFileExists{student_info.tex}{\input{student_info.tex}}{\newcommand{\studentinfo}{Student Number: XXXXXXXXXX, (email omitted)}}
+
+\renewcommand{\figurename}{그림}
+\renewcommand{\tablename}{표}
+\renewcommand{\refname}{참고문헌}
+
+\title{최종 보고서:\\ 한국인 영어 학습자를 위한 음소 단위 발음 오류 검출}
+
+\author{%
+  이진우 (Jinwoo Lee) \\
+  \studentinfo\\
+  \url{https://github.com/lee04jinwoo-sys/aps360-mispronunciation}\\
+  {\small 참고용 한국어 번역본. 제출본은 영어판이다.}
+}
+
+\begin{document}
+
+\maketitle
+
+\vspace{-0.45in}
+
+\section*{서론}
+한국인 영어 학습자는 같은 발음 오류를 반복한다. ``the''를 ``de''처럼 읽는 \texttt{DH}$\rightarrow$\texttt{D}나
+\texttt{Z}$\rightarrow$\texttt{S}가 대표적이며, 학습자 스스로는 이런 오류를 잘 듣지 못한다. 대부분의 말하기 앱은
+문장마다 점수 하나만 돌려주기 때문에 어떤 소리를 고쳐야 하는지 알려 주지 못한다. 이 프로젝트의 목표는 문장을
+읽은 녹음을 받아 \emph{음소 하나하나}를 맞음 또는 틀림으로 표시하는 모델이다. 같은 음소라도 화자, 목소리,
+마이크에 따라 소리가 크게 달라서 사람이 만든 음향 규칙은 일반화가 잘 되지 않는다. 반면 합성곱 신경망은 라벨이
+붙은 10만 개 이상의 음소로부터 필요한 시간--주파수 패턴을 직접 학습할 수 있어, 이 과제에 기계학습이 적합하다.
+학습에 쓰지 않은 화자에 대해 틀린 발음 클래스의 정밀도, 재현율, F1을 측정하고, 최종 모델은 다른 연구팀이 수집한
+두 번째 코퍼스에서도 시험한다.
+
+\begin{figure}[!h]
+  \centering
+  \begin{tikzpicture}[node distance=0.35cm and 0.32cm, every node/.style={font=\footnotesize, align=center},
+      box/.style={draw, rounded corners, minimum height=1.0cm, inner sep=3pt}, >={Stealth}]
+    \node[box] (seg) {문장 녹음\\ + 음소 경계\\ (수작업 또는 MFA)};
+    \node[inner sep=0, right=0.6cm of seg] (img) {\includegraphics[width=1.2cm,height=1.8cm]{qual_a.png}};
+    \node[below=0pt of img, font=\scriptsize] {$2\times64\times30$};
+    \node[box, right=0.6cm of img, fill=blue!8] (cnn) {CNN 인코더\\ 합성곱 블록 4개\\ + 평균 풀링};
+    \node[box, right=of cnn, fill=blue!8] (fc) {결합 +\\ FC + 시그모이드};
+    \node[box, right=of fc] (out) {$P$(틀림)\\ \texttt{DH}: 0.98};
+    \node[box, below=0.3cm of fc] (emb) {기대 음소\\ 임베딩 (16차원)};
+    \node[box, dashed, above=0.45cm of cnn] (pre) {사전학습: 같은 인코더를 40개 음소 분류기로 학습,\\ 라벨 없는 발화 17,379개 (테스트 화자 제외)};
+    \draw[->] (seg) -- (img); \draw[->] (img) -- (cnn); \draw[->] (cnn) -- (fc);
+    \draw[->] (emb) -- (fc); \draw[->] (fc) -- (out);
+    \draw[->, dashed] (pre) -- node[right, font=\scriptsize]{초기화} (cnn);
+  \end{tikzpicture}
+  \caption{개요. 각 음소는 300\,ms 길이의 로그-멜 창이 된다(실제 예시: 한국인 테스트 화자 YKWK가 \texttt{DH}를
+  \texttt{D}로 발음한 것으로, 최종 모델은 0.98을 주었다. 흰 상자는 두 번째 입력 채널인 음소 마스크다). CNN이 창을
+  읽고, 기대 음소는 원래 무엇을 말했어야 하는지를 알려 주며, 출력은 발음이 틀렸을 확률이다.}
+  \label{fig:pipeline}
+\end{figure}
+
+\vspace{-0.1in}
+\section*{배경 및 관련 연구}
+Goodness of Pronunciation(GOP) \cite{witt2000phone}은 음향 모델의 사후확률로 각 음소에 점수를 매기는 고전적인
+기준 방법이다. Hu 등 \cite{hu2015improved}은 음향 모델을 심층 신경망으로 바꾸고 로지스틱 회귀로 음소를
+분류했다. Leung 등 \cite{leung2019cnn}은 종단간 CNN-RNN-CTC 음소 인식기를 학습한 뒤 그 출력을 기대 음소와
+비교해 오류를 찾았다. 이후 wav2vec 2.0 \cite{baevski2020wav2vec} 같은 자기지도 음성 모델이 이 과제에 맞게
+미세조정되었다 \cite{xu2021explore, peng2021study}. Peng 등 \cite{peng2021study}은 여기서 쓰는 L2-ARCTIC
+6명 테스트 세트를 정립했다. 이 시스템들은 수천 시간의 음성으로 사전학습한 수억 개 파라미터의 모델을 쓴다. 이
+프로젝트는 하나의 코퍼스로 학습한 작은 CNN이 어디까지 갈 수 있는지를 묻는다. 데이터 증강은 SpecAugment
+\cite{park2019specaugment}에서 착안했고, 수작업 경계가 없는 곳의 음소 경계는 Montreal Forced Aligner
+\cite{mcauliffe2017mfa}로 얻었다.
+
+\vspace{-0.05in}
+\section*{데이터 처리}
+\textbf{출처.} L2-ARCTIC v5.0 \cite{zhao2018l2arctic}: 화자 24명(아랍어, 중국어, 힌디어, 한국어, 스페인어,
+베트남어 모국어 화자 각 4명), 음소 단위 수작업 주석이 있는 발화 3,599개. \textbf{라벨.} 각 주석의 음소 층에서
+치환 또는 삭제로 표시된 음소는 틀림(1), 나머지는 맞음(0)으로 정했다. 삽입은 기대 음소가 없으므로 제외했다.
+강세 숫자와 몇몇 오타 라벨(예: \texttt{D\_})을 정리해 40개 음소가 남았다. \textbf{입력.} 오디오를 16\,kHz로
+리샘플링하고 64개 빈의 로그-멜 스펙트로그램(25\,ms 창, 10\,ms 간격)으로 바꿨다. 음소는 짧아서(중앙값 약
+90\,ms) 각 샘플은 음소를 중심으로 한 300\,ms(30프레임) 창과, 음소 자신의 프레임을 표시하는 이진 마스크
+채널로 이루어진다(그림~\ref{fig:pipeline}). 삭제 3,420개 중 길이가 0인 구간은 없으며(중앙값 40\,ms), 마스크는
+항상 최소 한 프레임을 표시한다. 스펙트로그램은 학습 데이터 통계로 멜 빈마다 표준화했다. \textbf{분할.} 같은
+목소리가 학습과 테스트에 모두 나오지 않도록 화자 단위로 나눴다. 학습 12명(음소 59,582개, 틀림 14.2\%), 검증
+6명(29,783개, 16.5\%), 테스트는 모국어당 1명씩 표준 6명(29,786개, 13.9\%)이다. 가장 흔한 오류는
+\texttt{DH}$\rightarrow$\texttt{D}와 \texttt{Z}$\rightarrow$\texttt{S}(치환의 27\%)이며, \texttt{DH}는 57.5\%가
+틀리게 발음된다.
+
+\vspace{-0.05in}
+\section*{모델 구조}
+합성곱 블록 4개($3\times3$ 합성곱, 배치 정규화, ReLU, $2\times2$ 최대 풀링; 채널 32, 64, 128, 128)와 전역
+평균 풀링이 128차원 벡터를 만든다. 이를 기대 음소의 16차원 학습 임베딩과 이어 붙여 128유닛 층(ReLU,
+dropout 0.3)을 거쳐 시그모이드 출력 하나로 보낸다(파라미터 260,577개). 같은 소리도 원래 무엇을 말했어야
+하는지에 따라 맞기도 틀리기도 하므로 음소 임베딩이 중요하다. \textbf{사전학습.} 인코더를 먼저 40개 음소
+분류기로 학습한다. 데이터는 테스트가 아닌 화자 18명의 라벨 없는 발화 17,379개에서 얻은 강제 정렬 구간
+547,208개이다(검증용 보류 데이터 정확도 76.4\%). \textbf{미세조정.} Adam(학습률 $10^{-3}$, 배치 256), 양성
+클래스에 음성/양성 비율만큼 가중치를 준 이진 교차 엔트로피, 검증 F1이 3 에폭 동안 오르지 않으면 조기 종료,
+검증 화자로 정한 결정 임계값을 쓴다. \textbf{데이터 증강}(최종 모델): 학습 배치마다 두 채널을 함께 $-2$에서
+$+2$ 프레임 이동해 경계 오차를 흉내 내고, 스펙트로그램의 주파수 띠 하나(최대 8빈)와 시간 띠 하나(최대
+3프레임)를 0으로 지운다. 한 번 학습에 노트북 GPU로 2--3분이 걸리며, 모든 설정을 시드 0--4로 학습했다.
+
+\vspace{-0.05in}
+\section*{베이스라인 모델}
+각 음소를 13개 MFCC와 그 1차, 2차 미분의 프레임 평균과 표준편차(78개 값)로 요약하고 기대 음소의 원-핫
+벡터를 붙인다. 클래스 가중 로지스틱 회귀(scikit-learn, \texttt{class\_weight="balanced"})를 학습 화자로
+학습하고, 임계값은 검증 화자로 정한다.
+
+\vspace{-0.05in}
+\section*{정량적 결과}
+실험 프로토콜은 결과를 보기 전에 커밋했다(\texttt{results/*\_protocol.md}). 틀린 음소가 14\%뿐이라 항상
+``맞음''이라고 답하면 정확도는 86\%지만 오류는 하나도 찾지 못한다. 그래서 F1을 주 지표로 쓰고, 임계값과
+무관한 확인용으로 AUC를 더했다.
+
+\begin{table}[!h]
+  \centering
+  \small
+  \vspace{-0.1in}
+  \caption{L2-ARCTIC 테스트 화자, 틀린 발음 클래스 기준. CNN 행: 시드 0--4의 평균 $\pm$ 표준편차.}
+  \label{tab:results}
+  \setlength{\tabcolsep}{3.5pt}
+  \footnotesize
+  \begin{tabular}{lccccc}
+    \toprule
+    & 정밀도 & 재현율 & F1 & AUC & F1 (YKWK) \\
+    \midrule
+    항상 ``틀림'' & 0.139 & 1.000 & 0.244 & -- & 0.215 \\
+    베이스라인 (MFCC + LR) & 0.335 & 0.604 & 0.431 & 0.776 & 0.461 \\
+    CNN, 처음부터 학습 & $0.383 \pm .031$ & $0.550 \pm .042$ & $0.450 \pm .013$ & $0.790$ & $0.480 \pm .019$ \\
+    + 사전학습 인코더 & $0.390 \pm .027$ & $0.572 \pm .038$ & $0.462 \pm .010$ & $0.800$ & $0.486 \pm .009$ \\
+    + 데이터 증강 (최종) & $0.396 \pm .025$ & $0.592 \pm .010$ & $\mathbf{0.474 \pm .016}$ & $\mathbf{0.812}$ & $\mathbf{0.499 \pm .015}$ \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-0.05in}
+\end{table}
+
+단계마다 F1이 표준편차 하나 정도씩 오른다(표~\ref{tab:results}). 사전학습이 $+0.012$, 증강이 다시
+$+0.012$이며, 둘 다 같은 시드끼리 짝지은 비교에서 5번 중 4번 이전 단계보다 좋았다. 최종 모델은 베이스라인과
+비교해 재현율을 거의 유지하면서 정밀도를 0.06 높였다.
+
+\textbf{CNN은 \texttt{DH}와 \texttt{TH}를 듣는가?} 이 음소들은 오류율이 높아 거의 항상 ``틀림''으로 표시되므로,
+F1로는 오디오를 썼는지 알 수 없다. 같은 기대 음소 안에서는 음소 임베딩이 일정하므로, 틀린 사례를 맞은 사례보다
+높게 순위 매기는 능력은 소리에서만 나올 수 있다. 테스트 AUC(95\% 부트스트랩 구간):
+
+\begin{table}[!h]
+  \centering
+  \small
+  \vspace{-0.12in}
+  \begin{tabular}{lccc}
+    \toprule
+    & 사전학습 CNN & + 데이터 증강 & \texttt{DH}/\texttt{TH} 전용 모델 \\
+    \midrule
+    \texttt{DH} ($n$=916, 오류 57.5\%) & 0.607 [0.571, 0.641] & 0.611 [0.576, 0.645] & 0.619 [0.583, 0.654] \\
+    \texttt{TH} ($n$=222, 오류 44.1\%) & 0.534 [0.455, 0.614] & 0.608 [0.529, 0.682] & \textbf{0.751} [0.686, 0.810] \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-0.1in}
+\end{table}
+
+전용 모델은 같은 사전학습 네트워크를 학습 화자의 \texttt{DH}/\texttt{TH} 사례로만 미세조정한 것이다.
+\texttt{TH}에서는 F1도 항상 ``틀림''을 넘는다(0.672 대 0.613).
+
+\vspace{-0.05in}
+\section*{정성적 결과}
+골라 보여 주기를 피하려고, 그림~\ref{fig:qual}의 예시는 한국인 테스트 화자에서 정해 둔 규칙으로 골랐다. 최종
+모델이 가장 확신한 적중, 가장 확신한 놓침, 가장 확신한 오경보, 가장 확신한 정답 거부다(시드 평균 점수,
+임계값 0.55).
+
+\begin{figure}[!h]
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, every node/.style={align=center}]
+    \node[inner sep=0] (a) {\includegraphics[width=1.8cm,height=2.8cm]{qual_a.png}};
+    \node[inner sep=0, right=1.9cm of a] (b) {\includegraphics[width=1.8cm,height=2.8cm]{qual_b.png}};
+    \node[inner sep=0, right=1.9cm of b] (c) {\includegraphics[width=1.8cm,height=2.8cm]{qual_c.png}};
+    \node[inner sep=0, right=1.9cm of c] (d) {\includegraphics[width=1.8cm,height=2.8cm]{qual_d.png}};
+    \node[below=1pt of a] {(a) 적중: \texttt{DH}$\rightarrow$\texttt{D}\\ 점수 0.98};
+    \node[below=1pt of b] {(b) 놓침: \texttt{F} 일그러짐\\ 점수 0.007};
+    \node[below=1pt of c] {(c) 오경보: \texttt{DH} 맞음\\ 점수 0.96};
+    \node[below=1pt of d] {(d) 정답: \texttt{M}\\ 점수 0.001};
+  \end{tikzpicture}
+  \vspace{-0.05in}
+  \caption{한국인 화자 YKWK의 테스트 창, 규칙으로 선택(로그-멜, 흰 상자 = 판단한 음소).}
+  \label{fig:qual}
+\end{figure}
+
+(a) 음소 구간은 모든 주파수에서 에너지가 낮다. 마찰음 \texttt{DH}가 아니라 파열음 \texttt{D}에서 기대되는
+모습이다. (b) 주석자는 이 \texttt{F}를 일그러진 발음으로 표시했지만, 여전히 마찰음의 넓은 대역 잡음이 보이고
+모델은 이상을 찾지 못한다. (c) 맞게 발음한 \texttt{DH}가 0.96을 받는다. 모델은 이 화자 집단에서 \texttt{DH}가
+보통 틀린다는 것을 배웠고, 이 사전 지식이 소리 증거를 압도한다. (d) 비음은 거의 틀리지 않는다. 따라서 확신에
+찬 오류는 앞에서 측정한 두 약점, 즉 음소별 강한 사전 지식과 억양 수준의 미묘한 일그러짐에서 나온다.
+
+\vspace{-0.05in}
+\section*{새 데이터로 평가}
+\textbf{자동 경계.} 실제 튜터에는 사람이 표시한 음소 경계가 없다. 같은 테스트 음소를 코퍼스의 강제 정렬
+경계로 자르면(음소 순서가 일치하는 810개 발화, 90개 제외) 최종 모델의 F1은 0.473에서 0.464로만
+떨어진다(베이스라인은 0.427에서 0.424). \textbf{새 코퍼스.} speechocean762 \cite{zhang2021speechocean}는
+학습, 조정, 임계값 선택에 한 번도 쓰지 않았다. 다른 연구팀이 녹음한 중국어 모국어 화자의 테스트 발화
+2,500개이며 화자의 절반은 아동이다. 데이터셋이 제공하는 기준 음소로 MFA \cite{mcauliffe2017mfa} 정렬을 했고
+(발화 2,301개, 음소 43,240개 유지, 음소 순서가 다른 199개 제외), 미리 정한 프로토콜대로 전문가 다섯 명 중
+다수가 0점을 준 음소(정확도 $<$ 0.5)를 틀림으로 라벨링했다. 임계값은 모두 L2-ARCTIC에서 정한 값을 그대로 썼다.
+
+\begin{table}[!h]
+  \centering
+  \small
+  \vspace{-0.12in}
+  \begin{tabular}{lcccc}
+    \toprule
+    speechocean762 (틀림 2.9\%) & 정밀도 & 재현율 & F1 & AUC \\
+    \midrule
+    항상 ``틀림'' & 0.029 & 1.000 & 0.057 & -- \\
+    베이스라인 & 0.037 & 0.660 & 0.070 & 0.597 \\
+    최종 CNN (시드 5개) & 0.051 & 0.634 & $\mathbf{0.095 \pm 0.007}$ & \textbf{0.686} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-0.1in}
+\end{table}
+
+CNN은 미리 정한 성공 기준대로 두 비교 대상을 모두 이겼고, 성인, 아동, 더 느슨한 라벨(정확도 $<$ 1.0)에서도
+순위가 유지된다. 그러나 F1의 절댓값은 낮으며, 이는 다음 절에서 다룬다.
+
+\vspace{-0.05in}
+\section*{논의}
+\textbf{모델은 좋은가?} L2-ARCTIC에서는 작지만 일관된 개선이다. 최종 모델은 모든 시드에서 베이스라인을 이기고,
+각 설계 단계는 대부분의 시드에서 도움이 된다. 그러나 혼자서 튜터 역할을 하기에는 부족하다. 정밀도 0.40이면
+경보 다섯 번 중 세 번이 오경보다. \textbf{새 데이터에서 F1은 왜 무너지는가?} 대부분은 기본 비율 때문이다.
+speechocean762의 오류율은 13.9\%가 아니라 2.9\%이고, 고정된 임계값에서 정밀도는 기본 비율에 비례해 움직인다.
+CNN의 정밀도는 0.40에서 0.05로 떨어지지만 재현율은 거의 그대로다(0.59에서 0.63). 임계값과 무관한 AUC는 덜
+떨어지는데(0.81에서 0.69), 이것이 새 모국어, 아동 목소리, 다른 문장과 마이크에서 오는 실제 분포 차이의
+크기다. 실제로 배포하려면 대상 집단에 맞게 임계값을 정해야 한다. \textbf{예상 밖이었던 점.} 중간 보고서에서는
+F1을 근거로 CNN이 \texttt{DH}와 \texttt{TH}를 ``듣지 못한다''고 결론 내렸다. AUC를 보면 \texttt{DH}에 대해서는
+그 결론이 틀렸다. 모델은 처음부터 어느 정도 음향 증거를 썼지만, \texttt{DH}의 57.5\%가 틀리기 때문에 최적
+임계값에서는 결국 모두 표시된다. \texttt{TH}는 다르다. 전체 모델의 AUC는 우연과 구별되지 않지만, 같은 데이터로
+학습한 전용 모델은 0.75에 이른다. 정보는 오디오 안에 있지만, 40개 음소가 한 모델을 공유하면서 묻힌다는 뜻이다.
+음소별 출력층이나 음소별 임계값이 자연스러운 다음 단계다. \textbf{난이도.} 이 과제는 규모에 비해 어렵다. 오류가
+드물고, 깔끔한 치환보다는 미묘한 억양 변화인 경우가 많으며(그림~\ref{fig:qual}b), 경계선에 있는 라벨은
+주관적이고, 음소는 약 90\,ms밖에 되지 않으며, 테스트 화자는 처음 보는 사람이다. 발표된 시스템은 수백 배 큰
+자기지도 모델을 쓴다. 여기서의 개선은 라벨된 음소 59,582개로 학습한 파라미터 26만 개의 CNN에서 나왔고, 모든
+주장은 미리 커밋한 프로토콜로 확인했다.
+
+\vspace{-0.05in}
+\section*{윤리적 고려사항}
+라벨은 하나의 기준 억양(북미 영어)을 ``정답''으로 삼는다. 이를 바탕으로 만든 튜터는 억양이 있지만 충분히 알아들을
+수 있는 발음까지 고치라고 학습자를 압박할 수 있고, 채용이나 입학 심사에 쓰이면 의사소통 능력이 아니라 출신으로
+사람을 불리하게 만들 것이다. 모델의 성능도 고르지 않다. 한국인 테스트 화자는 1명뿐이고, 새 모국어와 아동에게 더
+약하며, 사전 오류율이 높은 음소에서 오경보를 내므로 이미 맞게 발음하는 학습자를 반복해서 ``교정''하게 된다.
+데이터는 비상업적 연구용 라이선스(L2-ARCTIC, CC BY-NC 4.0)이고, 음성 녹음은 개인정보이므로 사용자 오디오에는
+동의가 필요하며 보관하지 않아야 한다.
+
+\newpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -47,7 +47,8 @@ project is a model that takes a recording of a read sentence and marks \emph{eac
 Machine learning suits the task because the same phone sounds very different across speakers, voices and microphones,
 so hand-written acoustic rules generalize poorly, while a convolutional network can learn the relevant
 time--frequency patterns from over 100,000 labelled phones. I measure precision, recall and F1 on the mispronounced
-class on speakers never seen in training, and test the final models on a second corpus collected by a different group.
+class on speakers never seen in training; success means a higher F1 than a simple MFCC + logistic-regression
+baseline on those speakers. The final models are also tested on a second corpus collected by a different group.
 
 \begin{figure}[!h]
   \centering

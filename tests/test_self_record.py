@@ -61,3 +61,11 @@ def test_utt_id_and_alignment_input_force_canonical_pronunciation():
     text, lex = sr.alignment_input("sra0020e", WORDS[:2])
     assert text == "sra0020ew0 sra0020ew1"
     assert lex == {"sra0020ew0": ["F", "AO1", "R"], "sra0020ew1": ["DH", "AH0"]}
+
+
+def test_flag_counts_by_phone_counts_majority_flags_per_phone():
+    import numpy as np
+    from src.run_self_record import flag_counts
+    phone = np.array(["DH", "DH", "Z", "M", "Z"])
+    frac = np.array([1.0, 0.6, 0.4, 0.0, 0.8])  # fraction of seeds flagging
+    assert flag_counts(phone, frac, ("DH", "Z")) == {"DH": {"n": 2, "flagged": 2}, "Z": {"n": 2, "flagged": 1}}

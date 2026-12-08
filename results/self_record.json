@@ -82,6 +82,32 @@
       "recall": 0.7142857142857143
     }
   },
+  "block1_flags_by_phone_cnn_aug": {
+    "DH": {
+      "n": 26,
+      "flagged": 26
+    },
+    "TH": {
+      "n": 8,
+      "flagged": 8
+    },
+    "Z": {
+      "n": 28,
+      "flagged": 28
+    },
+    "V": {
+      "n": 9,
+      "flagged": 8
+    },
+    "F": {
+      "n": 17,
+      "flagged": 0
+    },
+    "R": {
+      "n": 33,
+      "flagged": 7
+    }
+  },
   "false_alarm_rate_block1": {
     "baseline": 0.24960998439937598,
     "cnn_pt": 0.3042121684867395,

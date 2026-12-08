@@ -20,6 +20,11 @@ ROOT = Path("data/self_recorded")
 READINGS = ("correct", "error")
 
 
+def flag_counts(phone, frac, names) -> dict:
+    """Per phone name: instances and how many a majority of seeds flag (frac > 0.5)."""
+    return {n: {"n": int((phone == n).sum()), "flagged": int((frac[phone == n] > 0.5).sum())} for n in names}
+
+
 def prompts() -> list[dict]:
     return json.loads(Path("results/self_record_prompts.json").read_text())
 
@@ -100,6 +105,8 @@ def evaluate(cache: Path = Path("data/cache")) -> dict:
             "recall": float(pred[(a["planned_type"] == t) & (a["reading"] == "error")].mean())}
         for t in sr.SUBS}
     corr = a["reading"] == "correct"
+    names = np.array(dataset.PHONES)[a["phone"]]
+    res["block1_flags_by_phone_cnn_aug"] = flag_counts(names[corr], pred[corr], sr.SUBS)
     res["false_alarm_rate_block1"] = {name: float(np.mean([(s[corr] >= t).mean() for s, t in runs]))
                                       for name, runs in scored.items()}
     # paired: same planned phone position, error vs correct reading
